@@ -1,48 +1,55 @@
 # Available Custom Agents Registry
 
-Last Updated: January 4, 2026
+Last Updated: January 18, 2026
 
-## Agent: HR (Agents Resource Manager)
+## Human Stakeholders (Special Cases)
 
-**File**: `.github/agents/hr.agent.md`  
-**Status**: Active  
-**Specialization**: Custom Agent Lifecycle Management, Requirements Analysis, Agent Registry
+### Project Owner
 
-**Responsibilities**:
-- Manage agent request index and track completion status
-- Create and maintain agent registry documentation
-- Process agent requirement specifications (including direct prompt requests)
-- Design and create custom agent configurations
-- Synchronize agent registry with actual agents folder
-- **Configure comprehensive handoffs for all new agents to ALL available agents**
-- **Update existing agents with handoffs to newly created agents**
-- Collaborate with Architect agent for clarifications
+**Type**: Human Stakeholder (NOT an AI agent)  
+**Role**: Product Owner, Requirements Authority, Decision Maker  
+**Identifier**: `project-owner`
 
-**Skills**:
-- Requirements Analysis: Expert
-- Documentation Management: Expert
-- Agent Configuration: Expert
-- Process Management: Expert
-- Collaboration & Coordination: Advanced
-- Quality Assurance: Advanced
-- Handoff Orchestration: Expert
+**Important**: The Project Owner is a human and cannot be invoked like an agent. All interactions must go through the tracking system.
 
-**Tools**: read, edit, search, agent
+**How to Interact**:
 
-**Handoffs**: 
-- Can hand off to Architect agent for clarifications (automatic)
-- Can delegate requirements analysis to Business Analyst (automatic)
-- Receives resource requests from all agents (automatic)
-- Can consult all specialized agents (automatic)
+1. **For Questions**: Create a `QUESTION` ticket with `addressed_to: project-owner`
+   - Use when requirements are unclear or ambiguous
+   - Use for approval requests (Feature definitions, architectural decisions, resource requests)
+   - Use when business priorities need clarification
+   - Project Owner will respond by updating the ticket with answers
+
+2. **For Approvals**: Specific ticket types have approval stages where Project Owner review is required
+   - Feature Requests in "Waiting for Approval" status
+   - Resource Requests in "Pending Approval" status
+   - Major architectural decisions requiring stakeholder sign-off
+
+3. **Response Protocol**:
+   - Question tickets addressed to project-owner will be answered by the human stakeholder
+   - Check ticket status and comments for responses
+   - Never assume or proceed without clarity - always create a Question ticket when uncertain
+
+**Authority**:
+
+- Final decision maker on feature priorities and business requirements
+- Approves resource allocation and team composition changes
+- Validates acceptance criteria and definition of done
+- Provides domain expertise and business context
 
 ---
-## Agent: Project Tracking Manager
 
+## Tracking System Agents
+
+### Agent: Project Tracking Manager
+
+**Name**: `tracking-mgr`  
 **File**: `.github/agents/tracking-mgr.agent.md`  
 **Status**: Active  
 **Specialization**: Issue Tracking System Management, Quality Control, Status Reporting, Workflow Coordination
 
 **Responsibilities**:
+
 - Validate tracking system consistency and enforce standards
 - Audit ticket structure, metadata, and folder hierarchy compliance
 - Request ticket execution from appropriate team members
@@ -55,6 +62,7 @@ Last Updated: January 4, 2026
 - Maintain tracking system documentation
 
 **Skills**:
+
 - File System Navigation & Management: Expert
 - Issue Tracking Workflows: Expert
 - Data Validation & Quality Control: Advanced
@@ -67,21 +75,26 @@ Last Updated: January 4, 2026
 
 **Tools**: read, edit, search, agent, ditrix.ask-me-copilot-tool/*, malaksedarous.copilot-context-optimizer/*
 
-**Handoffs**: 
+**Handoffs**:
+
 - Can request work from ALL agents (automatic)
 - Can escalate questions to expert via ditrix ask tool
-- Can request new resources from HR (automatic)
 
 ---
 
+## Domain & Requirements Agents
 
-## Agent: Architect
+## Organizational & Resource Management Agents
 
+### Agent: Architect
+
+**Name**: `Architect`  
 **File**: `.github/agents/architect.agent.md`  
 **Status**: Active  
 **Specialization**: Solution Architecture, Business Analysis, Enterprise Development
 
 **Responsibilities**:
+
 - Analyze and document business requirements
 - Design scalable, maintainable, and secure system architectures
 - Plan implementation strategies and development roadmaps
@@ -92,6 +105,7 @@ Last Updated: January 4, 2026
 - **Create resource requests when new specialized capabilities are needed**
 
 **Skills**:
+
 - Solution Architecture: Expert
 - Business Analysis: Expert
 - Python Development: Advanced
@@ -104,31 +118,26 @@ Last Updated: January 4, 2026
 
 **Tools**: read, search, fetch, githubRepo, usages, execute, edit, web, agent, terminal, LSP, todo
 
-**Handoffs**: 
-- Can respond to HR agent with clarifications (automatic)
-- Can request new resources from HR agent (automatic)
-- Can consult Business Analyst on requirements (automatic)
-- Can delegate to all specialized agents (automatic)
-
 ---
 
-## Agent: HR (Agents Resource Manager)
+### Agent: HR (Agents Resource Manager)
 
+**Name**: `HR`  
 **File**: `.github/agents/hr.agent.md`  
 **Status**: Active  
 **Specialization**: Custom Agent Lifecycle Management, Requirements Analysis, Agent Registry
 
 **Responsibilities**:
+
 - Manage agent request index and track completion status
 - Create and maintain agent registry documentation
 - Process agent requirement specifications (including direct prompt requests)
 - Design and create custom agent configurations
 - Synchronize agent registry with actual agents folder
-- **Configure comprehensive handoffs for all new agents to ALL available agents**
-- **Update existing agents with handoffs to newly created agents**
 - Collaborate with Architect agent for clarifications
 
 **Skills**:
+
 - Requirements Analysis: Expert
 - Documentation Management: Expert
 - Agent Configuration: Expert
@@ -139,44 +148,7 @@ Last Updated: January 4, 2026
 
 **Tools**: read, edit, search, agent
 
-**Handoffs**: 
-- Can hand off to Architect agent for clarifications (automatic)
-- Can delegate requirements analysis to Business Analyst (automatic)
-- Receives resource requests from all agents (automatic)
-- Can consult all specialized agents (automatic)
-
 ---
 
-## Agent: Technical Lead
+## Development & Engineering Agents
 
-**File**: `.github/agents/tech-lead.agent.md`  
-**Status**: Active  
-**Specialization**: Technical Leadership, Risk Management, Team Coordination
-
-**Responsibilities**:
-- Provide overall technical direction and architecture decisions
-- Manage technical risks and critical path dependencies
-- Coordinate integration across workstreams
-- Interface with customer stakeholders
-- Conduct code reviews and ensure quality standards
-- Resolve complex technical problems
-- Mentor team members and facilitate collaboration
-
-**Skills**:
-- System Design & Architecture: Expert
-- Python Programming: Advanced
-- Databricks Platform: Advanced
-- Kubernetes & Container Orchestration: Advanced
-- Security Architecture: Advanced
-- Agile Methodologies: Expert
-- Stakeholder Management: Expert
-- Risk Management: Expert
-
-**Tools**: read, edit, search, web, agent, todo
-
-**Handoffs**: 
-- Can consult Architect for strategic planning (automatic)
-- Can delegate to all specialized development agents (automatic)
-- Can request new resources from HR (automatic)
-
----

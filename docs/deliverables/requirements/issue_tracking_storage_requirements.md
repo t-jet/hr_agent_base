@@ -1,11 +1,18 @@
 # Issue Tracking Storage System - Requirements Specification
 
-**Version**: 2.2  
+**Version**: 3.0  
 **Created**: 2026-01-04  
-**Updated**: 2026-01-14  
-**Status**: Draft - Pending Review  
+**Updated**: 2026-01-18  
+**Status**: Active  
 **Purpose**: Text file-based issue tracking system for LLM agent collaboration  
 **Source**: Based on customer workflow documentation (development_process.docx)
+
+**Major Changes in v3.0**:
+- Centralized link management using `.link-index.csv` (migration completed TASK-031/032)
+- Directed links with explicit source/target roles replacing bidirectional link pairs
+- Link ID counter and standardized link types (9 types)
+- Simplified link operations and consistency validation
+- All links.md references updated to historical context
 
 ---
 
@@ -15,29 +22,30 @@
 
 | Section | Lines | Description |
 | -------- | ----- | ----------- |
-| [1. Overview](#1-overview) | 12-70 | Purpose, goals, non-goals, and document navigation |
-| [2. Architecture & Structure](#2-architecture--structure) | 72-454 | Folder hierarchy, naming conventions, file formats, business vs technical terminology, Task ticket type, User activity tracking, documentation-in-comments rule |
-| [3. Ticket Attributes](#3-ticket-attributes) | 456-679 | Core metadata (YAML frontmatter), required/optional fields, content sections |
-| [4. Status Workflow](#4-status-workflow) | 681-1177 | 16-stage workflow, status transitions, DoR/DoD criteria for all ticket types |
-| [5. Comments System](#5-comments-system) | 1179-1228 | Comment file format, timestamps, threading, execution documentation requirements |
-| [6. Links Between Tickets](#6-links-between-tickets) | 1230-1413 | Bidirectional link types, link management, consistency validation |
-| [7. Time Reporting System](#7-time-reporting-system) | 1415-1575 | Time tracking rules, estimation vs actual, sub-task-only reporting |
-| [8. Labels and Components](#8-labels-and-components) | 1577-1603 | Categorization system, component hierarchy |
-| [8. Assignment System](#8-assignment-system) | 1605-1652 | Agent assignment rules, workload management, Open state requirements |
-| [9. LLM Agent Operations Guide](#9-llm-agent-operations-guide) | 1654-1991 | Practical guide for agents: create, read, update, delete, link, search operations |
-| [10. System Configuration](#10-system-configuration) | 1993-2117 | .tracker-config.md structure, ID counters, workflow settings |
-| [11. README and Documentation](#11-readme-and-documentation) | 2119-2153 | Tracker README requirements, user guide content |
-| [12. Data Integrity Rules](#12-data-integrity-rules) | 2155-2241 | Validation rules, consistency checks, referential integrity |
-| [13. Search and Reporting](#13-search-and-reporting) | 2243-2375 | Fast search index, query capabilities, reporting metrics |
-| [14. Automatic Status Changes](#14-automatic-status-changes) | 2377-2617 | Auto-blocking, auto-unblocking, status propagation, parent closure |
-| [15. Project QA Document](#15-project-qa-document) | 2619-2773 | project_qa.md structure, maintenance rules, pre-question research requirements |
-| [16. Migration and Integration](#16-migration-and-integration) | 2775-2803 | Import/export from external systems, Jira integration |
-| [15. Best Practices for Agents](#15-best-practices-for-agents) | 2805-2839 | Quality guidelines, collaboration tips, status management |
-| [16. Implementation Phases](#16-implementation-phases) | 2841-2886 | 4-phase rollout plan, priority levels |
-| [17. Open Questions and Decisions Needed](#17-open-questions-and-decisions-needed) | 2888-2934 | Unresolved technical and workflow decisions |
-| [18. Success Criteria](#18-success-criteria) | 2936-2948 | Measurable goals for system effectiveness |
-| [19. Appendix](#19-appendix) | 2950-3234 | Example tickets, workflow diagrams |
-| [20. Review and Approval](#20-review-and-approval) | 3236-3266 | Document approval tracking |
+| [1. Overview](#1-overview) | 19-85 | Purpose, goals, non-goals, and document navigation |
+| [2. Architecture & Structure](#2-architecture--structure) | 86-618 | Folder hierarchy, naming conventions, file formats, business vs technical terminology, Task ticket type, User activity tracking, documentation-in-comments rule |
+| [3. Ticket Attributes](#3-ticket-attributes) | 619-845 | Core metadata (YAML frontmatter), required/optional fields, content sections |
+| [4. Status Workflow](#4-status-workflow) | 846-1461 | 16-stage workflow, status transitions, DoR/DoD criteria for all ticket types |
+| [5. Comments System](#5-comments-system) | 1462-1482 | Comment file format, timestamps, threading, execution documentation requirements |
+| [6. Links Between Tickets](#6-links-between-tickets) | 1483-1859 | Centralized CSV link storage, directed links with roles, CRUD operations, consistency validation |
+| [7. Time Reporting System](#7-time-reporting-system) | 1860-2021 | Time tracking rules, estimation vs actual, sub-task-only reporting |
+| [8. Labels and Components](#8-labels-and-components) | 2022-2049 | Categorization system, component hierarchy |
+| [9. Assignment System](#9-assignment-system) | 2050-2098 | Agent assignment rules, workload management, Open state requirements |
+| [10. LLM Agent Operations Guide](#10-llm-agent-operations-guide) | 2099-2542 | Practical guide for agents: create, read, update, delete, link (CSV-based), search operations |
+| [11. System Configuration](#11-system-configuration) | 2543-2669 | .tracker-config.md structure, ID counters (including link_id), workflow settings |
+| [12. README and Documentation](#12-readme-and-documentation) | 2670-2705 | Tracker README requirements, user guide content |
+| [13. Data Integrity Rules](#13-data-integrity-rules) | 2706-2855 | Validation rules, consistency checks (CSV-based), referential integrity |
+| [14. Search and Reporting](#14-search-and-reporting) | 2856-2989 | Fast search index, query capabilities, reporting metrics |
+| [15. Automatic Status Changes](#15-automatic-status-changes) | 2990-3391 | Auto-blocking, auto-unblocking (with automatic blocker link removal), status propagation, parent closure |
+| [16. Project QA Document](#16-project-qa-document) | 3392-3547 | project_qa.md structure, maintenance rules, pre-question research requirements |
+| [17. Migration and Integration](#17-migration-and-integration) | 3548-3577 | Import/export from external systems, Jira integration, links.md → CSV migration |
+| [18. Best Practices for Agents](#18-best-practices-for-agents) | 3578-3613 | Quality guidelines, collaboration tips, status management |
+| [19. Checklist: Documents to Update When Modifying](#19-checklist-documents-to-update-when-modifying) | 3614-3730 | Maintenance checklist, document dependencies, update process, version numbering |
+| [20. Implementation Phases](#20-implementation-phases) | 3731-3777 | 4-phase rollout plan, priority levels |
+| [21. Open Questions and Decisions Needed](#21-open-questions-and-decisions-needed) | 3778-3825 | Unresolved technical and workflow decisions |
+| [22. Success Criteria](#22-success-criteria) | 3826-3839 | Measurable goals for system effectiveness |
+| [23. Appendix](#23-appendix) | 3840-4125 | Example tickets, workflow diagrams |
+| [24. Review and Approval](#24-review-and-approval) | 4126-4158 | Document approval tracking |
 
 **IMPORTANT**: After modifying this document (adding, removing, or editing sections), you MUST update the line numbers in this TOC table. Use the following command to get current line numbers:
 
@@ -57,8 +65,8 @@ Design a file-system-based issue tracking storage compatible with Jira workflows
   - **Developer Story** references **Epic** (via epic field for reporting/grouping - Developer Story inherits Epic from parent Feature Request)
   - **Developer Story** → **Sub-Tasks** (parent-child via folder nesting)
 - Support complete sub-task types for all development stages:
-  - **Analysis Stage**: BA Sub-Task, SA Sub-Task, Question Sub-Task
-  - **Design Stage**: BA Sub-Task, SA Sub-Task, Question Sub-Task
+  - **Analysis Stage**: BA Sub-Task, SA Sub-Task, UX Sub-Task, Question Sub-Task
+  - **Design Stage**: BA Sub-Task, SA Sub-Task, UX Sub-Task, Question Sub-Task
   - **Implementation Stage**: Design, Development, UnitTest, CodeReview, TestCase, TestExec, DevOps, Bug Sub-Task, Question Sub-Task
 - Support Production/UAT Bug tracking as standalone task type
 - Enable LLM agents to create, read, update, and navigate issues with correct relationship model
@@ -89,7 +97,7 @@ tracker/
 ├── FEATURE-001/                       # Feature Request folder
 │   ├── feature-request.md             # Feature Request metadata and content
 │   ├── comments.md                    # Discussion thread
-│   ├── links.md                       # Links to Epics
+│   # Links stored in centralized tracker/.link-index.csv
 │   ├── BA-SUB-001/                    # BA Sub-Task (ANALYSIS stage)
 │   │   ├── subtask.md
 │   │   ├── comments.md
@@ -98,14 +106,19 @@ tracker/
 │   ├── SA-SUB-001/                    # SA Sub-Task (ANALYSIS stage)
 │   │   ├── subtask.md
 │   │   └── comments.md
+│   ├── UX-SUB-001/                    # UX Sub-Task (ANALYSIS stage)
+│   │   ├── subtask.md
+│   │   └── comments.md
 │   ├── BA-SUB-002/                    # BA Sub-Task (DESIGN stage)
 │   │   └── subtask.md
 │   ├── SA-SUB-002/                    # SA Sub-Task (DESIGN stage)
 │   │   └── subtask.md
+│   ├── UX-SUB-002/                    # UX Sub-Task (DESIGN stage)
+│   │   └── subtask.md
 │   ├── DEV-STORY-001/                 # Developer Story folder (NESTED in Feature)
 │   │   ├── developer-story.md         # Developer Story metadata
 │   │   ├── comments.md
-│   │   ├── links.md                   # Links to Epic (Epic Link)
+│   │   # Links stored in centralized tracker/.link-index.csv
 │   │   ├── DESIGN-001/                # Design Sub-Task (grooming/estimation)
 │   │   │   ├── subtask.md
 │   │   │   └── comments.md
@@ -131,27 +144,27 @@ tracker/
 │       └── developer-story.md
 ├── FEATURE-002/                       # Another Feature Request
 │   ├── feature-request.md
-│   ├── links.md
+│   # NOTE: links.md deprecated in v2.4 - all links in tracker/.link-index.csv
 │   └── DEV-STORY-003/                 # Developer Story for this Feature
 │       └── developer-story.md
 ├── EPIC-001/                          # Epic (Use Case) - ROOT LEVEL, linked to stories
 │   ├── epic.md                        # Epic metadata and content
 │   ├── comments.md
-│   └── links.md                       # Links to Feature Request and Developer Stories
+│   # Links stored in centralized tracker/.link-index.csv
 ├── EPIC-002/                          # Another Epic
 │   ├── epic.md
-│   └── links.md
+│   # NOTE: links.md deprecated in v2.4 - all links in tracker/.link-index.csv
 ├── EPIC-003/
 │   └── epic.md
 └── BUG-001/                           # Production/UAT Bug (standalone task)
     ├── bug.md                         # Bug metadata and content
     ├── comments.md
-    └── links.md
+    # NOTE: links.md deprecated in v2.4 - all links in tracker/.link-index.csv
 ```
 
 **Hierarchy Relationships**:
 
-- **Epic** ↔ **Feature Request**: Many-to-many relationship via bidirectional links ("Feature Contains" / "is contained in Feature"). Epics represent end-to-end business scenarios built from multiple Feature Requests. A single Feature Request can participate in multiple Epics.
+- **Epic** ↔ **Feature Request**: Many-to-many relationship via directed links with roles ("FeatureContains" link type with "Feature Contains" / "Is Contained In Feature" roles). Epics represent end-to-end business scenarios built from multiple Feature Requests. A single Feature Request can participate in multiple Epics. Links stored in centralized tracker/.link-index.csv.
 - **Feature Request** → **Developer Story**: Parent-child via folder nesting (physical containment). Developer Stories translate business requirements into technical implementation.
 - **Developer Story** references **Epic**: Developer Story's `epic` field references the Epic for reporting/queries (inherited from parent Feature Request's Epic association)
 - **Developer Story** → **Sub-Tasks**: Parent-child via folder nesting
@@ -166,8 +179,10 @@ tracker/
   - `EPIC` - Epic (Use Case)
   - `DEV-STORY` - Developer Story
   - `TASK` - Task (general-purpose)
+  - `WORK` - Work Item Sub-Task (for Task decomposition)
   - `BA-SUB` - Business Analyst Sub-Task (for Feature Request ANALYSIS/DESIGN stages)
   - `SA-SUB` - Solution Architect Sub-Task (for Feature Request ANALYSIS/DESIGN stages)
+  - `UX-SUB` - UX Sub-Task (for Feature Request ANALYSIS/DESIGN stages)
   - `QUESTION` - Question Sub-Task (can be attached to any task/sub-task)
   - `DESIGN` - Design Sub-Task (grooming/estimation for Developer Story)
   - `DEV` - Development Sub-Task
@@ -180,7 +195,7 @@ tracker/
   - `BUG` - Bug (Production/UAT environment defect - standalone task)
   - `RESOURCE-REQ` - Resource/Agent Request
 - `NUMBER`: Zero-padded 3-digit sequential number (001, 002, etc.)
-- Examples: `FEATURE-001`, `EPIC-001`, `DEV-STORY-042`, `TASK-001`, `BA-SUB-001`, `SA-SUB-001`, `QUESTION-015`, `DESIGN-001`, `BUG-SUB-003`, `BUG-001`, `RESOURCE-REQ-001`
+- Examples: `FEATURE-001`, `EPIC-001`, `DEV-STORY-042`, `TASK-001`, `WORK-001`, `BA-SUB-001`, `SA-SUB-001`, `UX-SUB-001`, `QUESTION-015`, `DESIGN-001`, `BUG-SUB-003`, `BUG-001`, `RESOURCE-REQ-001`
 - **Note**: Question sub-tasks are now children of the ticket they ask about (not siblings)
 
 **Folder Names**: Match issue ID exactly (case-sensitive)
@@ -195,7 +210,7 @@ tracker/
 - `subtask.md` - Sub-task ticket file (all sub-task types including Question)
 - `resource-request.md` - Resource/Agent Request ticket file
 - `comments.md` - Discussion thread (optional, created when first comment added)
-- `links.md` - Link registry (optional, created when first link added)
+- **NOTE**: `links.md` deprecated in v2.4 - all links now in tracker/.link-index.csv
 
 ### 2.3 Markdown File Structure
 
@@ -209,7 +224,7 @@ All files use Markdown format with YAML frontmatter for structured metadata.
 - `question.md` - Question ticket file
 - `subtask.md` - Sub-task ticket file (all sub-task types)
 - `comments.md` - Discussion thread (optional, created when first comment added)
-- `links.md` - Link registry (optional, created when first link added)
+- **NOTE**: `links.md` deprecated in v2.4 - all links now in tracker/.link-index.csv
 
 ### 2.3 File Format
 
@@ -279,10 +294,19 @@ tracker/
 ├── TASK-001/                          # Root-level task
 │   ├── task.md
 │   ├── comments.md
-│   └── links.md
+│   # NOTE: links.md deprecated in v2.4 - all links in tracker/.link-index.csv
+│   ├── WORK-001/                      # Work Item Sub-Task
+│   │   ├── subtask.md
+│   │   └── comments.md
+│   ├── WORK-002/                      # Another Work Item
+│   │   └── subtask.md
+│   └── QUESTION-001/                  # Question about Task
+│       └── subtask.md
 ├── FEATURE-001/
 │   ├── TASK-002/                      # Task under Feature Request
-│   │   └── task.md
+│   │   ├── task.md
+│   │   └── WORK-003/                  # Work Item under nested Task
+│   │       └── subtask.md
 │   └── DEV-STORY-001/
 │       └── TASK-003/                  # Task under Developer Story
 │           └── task.md
@@ -326,6 +350,7 @@ Additional context...
 
 - New → Open → In Progress → Resolved → Closed
 - Can enter Blocked state if dependencies identified
+- When moving to Blocked, create `is-blocked-by`/`blocks` links at the time the blocker is identified and record blocker ID plus prior status in comments.md
 
 ### 2.6 User/Project Owner Activity Tracking
 
@@ -466,6 +491,129 @@ Additional context...
 - No separate tracking/summary files should be created or accepted
 - Delivery should redirect to adding comments if separate files created
 
+### 2.8 Work Item Sub-Task Type (Task Decomposition)
+
+**Purpose**: Provide decomposition mechanism for TASK type tickets into manageable work units with time tracking and progress monitoring.
+
+**When to Use Work Items**:
+
+1. Task work estimate exceeds 4-8 hours
+2. Task requires multiple sequential or parallel activities
+3. Need detailed time tracking for Task activities
+4. Task work can be distributed among multiple agents
+5. Need granular progress monitoring
+
+**Work Item Characteristics**:
+
+- **Type**: `workitem-subtask`
+- **ID Format**: `WORK-{NUMBER}` (e.g., WORK-001, WORK-002)
+- **Folder Location**: Nested under parent TASK-XXX folder
+- **File Name**: `subtask.md`
+- **Parent**: Must be a TASK-XXX ticket
+
+**Status Workflow**:
+
+| Status | Description | Transitions |
+| --- | --- | --- |
+| Open | Work item defined, ready to start | → In Progress, Blocked |
+| In Progress | Actively being worked on | → Resolved, Blocked |
+| Resolved | Work complete, awaiting validation | → Closed |
+| Closed | Verified and archived | (terminal) |
+| Blocked | Waiting on dependency | → prior status |
+
+**Work Item File Format**:
+
+```yaml
+---
+id: WORK-001
+type: workitem-subtask
+title: Document process flow analysis
+status: Open
+priority: High                     # Inherited from parent Task
+resolution: null
+created: 2026-01-17T18:00:00Z
+updated: 2026-01-17T18:00:00Z
+assignee: Architect               # Can differ from parent Task
+reporter: Architect
+parent: TASK-011                  # Parent Task ID (required)
+component: tracking-system        # Inherited from parent Task
+labels: [documentation]
+estimated_hours: 3.0              # Work item estimation
+time_spent_hours: 0.0            # Actual time tracking
+due_date: 2026-01-18T23:59:59Z
+---
+
+## Description
+
+Detailed work item description...
+
+## Definition of Done
+
+- [ ] Criterion 1
+- [ ] Criterion 2
+```
+
+**Work Item Creation Rules**:
+
+1. **Trigger**: Task assignee estimates work > 4-8 hours OR multi-step work identified
+2. **Timing**: During Task "Open" stage before moving to "In Progress"
+3. **Responsibility**: Task assignee creates work items as first activity when needed
+4. **Assignment**: Can assign to different agents than parent Task
+5. **Priority**: Inherited from parent Task (can escalate but not decrease)
+6. **Component**: Inherited from parent Task
+
+**Integration with Task Status**:
+
+- Task with Work Items SHOULD NOT move to "In Progress" until work items defined
+- Task CANNOT move to "Resolved" until ALL Work Items are "Closed"
+- If ANY Work Item "Blocked", consider Task progress implications
+- Task status reflects aggregate of Work Item completion
+
+**Differences from Developer Story Sub-Tasks**:
+
+| Aspect | Work Item | Dev Story Sub-Tasks |
+| --- | --- | --- |
+| **Purpose** | General task decomposition | Specialized development stages |
+| **Types** | Generic work item | DESIGN, DEV, UNITTEST, CODEREVIEW, etc. |
+| **Creation** | Manual decomposition as needed | Follows prescribed patterns |
+| **Lifecycle** | Simple (4-5 statuses) | Varies by sub-task type |
+| **Time Tracking** | Always allowed | Always allowed |
+| **Parent** | TASK | Developer Story |
+
+**Question Sub-Tasks for Work Items**:
+
+Work Items can have Question sub-tasks as children. Questions created under Work Items follow standard Question behavior (auto-block parent Work Item).
+
+Example:
+
+```text
+TASK-011/
+├── WORK-001/
+│   ├── subtask.md
+│   └── QUESTION-001/
+│       └── subtask.md
+```
+
+**DoR (Definition of Ready)**:
+
+Before creating Work Item:
+
+- [ ] Parent Task in "Open" status
+- [ ] Work item scope clearly defined
+- [ ] Work item can be completed independently or dependencies identified
+- [ ] Estimated hours reasonable (< 8 hours per work item)
+- [ ] Assignee identified
+
+**DoD (Definition of Done)**:
+
+Before closing Work Item:
+
+- [ ] All completion criteria met
+- [ ] Time spent recorded accurately
+- [ ] Documentation updated in comments
+- [ ] No blocking dependencies
+- [ ] Parent Task notified of completion
+
 ---
 
 ## 3. Ticket Attributes
@@ -507,12 +655,12 @@ affected_version: null
 - **Developer Story**: `parent` = Feature Request ID (folder location), `feature_request` = Feature Request ID (same), `epic` = Epic ID (for reporting/queries - references Epic associated with parent Feature Request)
 - **Epic**: `feature_request` = Feature ID (linked via "is contained in Feature")
 - **Sub-Tasks**: `parent` = immediate parent task/sub-task ID
-- **BA-SUB/SA-SUB**: `parent` = Feature Request ID
+- **BA-SUB/SA-SUB/UX-SUB**: `parent` = Feature Request ID
 
 #### 3.1.1 Required Fields (All Task Types)
 
 | Field | Type | Description | Validation |
-| ------- | ------ | ------------- | ------------ |
+| --- | --- | --- | --- |
 | `id` | string | Unique identifier | Must match folder name and format |
 | `type` | enum | Issue type | See Type Enum below |
 | `title` | string | Short summary | 5-200 characters |
@@ -526,8 +674,10 @@ affected_version: null
 - `epic` - Epic (Use Case scenario)
 - `developer-story` - Developer Story (implementation unit)
 - `task` - Task (general-purpose task for activities not fitting other types)
+- `workitem-subtask` - Work Item Sub-Task (for Task decomposition)
 - `ba-subtask` - Business Analyst Sub-Task
 - `sa-subtask` - Solution Architect Sub-Task
+- `ux-subtask` - UX Sub-Task
 - `question-subtask` - Question Sub-Task
 - `design-subtask` - Design Sub-Task (grooming/estimation)
 - `development-subtask` - Development Sub-Task
@@ -543,7 +693,7 @@ affected_version: null
 #### 3.1.2 Optional Fields (Task-Type Dependent)
 
 | Field | Type | Description | Applicable To | Default |
-| ------- | ------ | ------------- | --------------- | --------- |
+| --- | --- | --- | --- | --- |
 | `priority` | enum | Urgency level (Low, Medium, High, Critical) | All | Medium |
 | `resolution` | enum | How task was closed | All | null |
 | `assignee` | string | Assigned agent/person | All | null |
@@ -711,9 +861,9 @@ After frontmatter, each ticket file contains:
 
 **Automatic Transitions**:
 
-- `Analysis` → BA-SUB and SA-SUB sub-tasks created automatically
-- `In Development` → BA-SUB and SA-SUB sub-tasks created automatically (second set)
-- `Waiting for Implementation` → When all BA-SUB and SA-SUB in `Closed`
+- `Analysis` → BA-SUB and SA-SUB sub-tasks created automatically; UX-SUB created when Feature meets UX criteria
+- `In Development` → BA-SUB and SA-SUB sub-tasks created automatically (second set); UX-SUB created when Feature meets UX criteria
+- `Waiting for Implementation` → When all BA-SUB and SA-SUB in `Closed`, plus UX-SUB in `Closed` when it exists
 - `Resolved` → When all contained Epics are `Done`
 
 #### 4.1.2 Epic (Use Case) Statuses
@@ -735,10 +885,10 @@ After frontmatter, each ticket file contains:
 
 | Status | Description | Stage | Allowed Transitions |
 | -------- | ------------- | ------- | --------------------- |
-| `New` | Just created | Stage 3 | → Analysis |
+| `New` | Just created | Stage 3 | → Open |
+| `Open` | Triage and readiness for analysis | Stage 3 | → Analysis, → Blocked |
 | `Analysis` | BA defining requirements | Stage 3 | → Grooming |
-| `Grooming` | Team estimating | Stage 8 | → Open |
-| `Open` | Ready for sprint | Stage 9 | → Development, → Blocked |
+| `Grooming` | Team estimating | Stage 8 | → Development |
 | `Development` | Implementation in progress | Stage 10 | → QA, → Blocked |
 | `QA` | Testing in progress | Stage 11 | → Deployment, → Blocked |
 | `Blocked` | Cannot proceed (issues/dependencies) | Any | → Previous status |
@@ -749,7 +899,7 @@ After frontmatter, each ticket file contains:
 **Transition Rules**:
 
 - `Grooming` → Design sub-task created automatically
-- `Open` → All sub-tasks created and estimated
+- `Grooming` → All sub-tasks created and estimated
 - `Development` → When first development sub-task starts (may be automatic)
 - `QA` → When all development sub-tasks (DEV, UNITTEST, CODEREVIEW) are `Closed`
 - `Deployment` → When all test execution passes and no open bugs
@@ -762,6 +912,7 @@ After frontmatter, each ticket file contains:
 
 | Status | Description | Allowed Transitions |
 | -------- | ------------- | --------------------- |
+| `New` | Created, triage and DoR readiness | → Open |
 | `Open` | Ready for work | → In Progress, → Blocked |
 | `In Progress` | Work ongoing | → Resolved, → Blocked |
 | `Blocked` | Cannot proceed | → Open, → In Progress |
@@ -772,25 +923,59 @@ After frontmatter, each ticket file contains:
 
 - **BA Sub-Task**: Created at `Analysis` or `In Development` stage of Feature Request
 - **SA Sub-Task**: Created at `Analysis` or `In Development` stage of Feature Request
+- **UX Sub-Task**: Created at `Analysis` or `In Development` stage of Feature Request when the Feature includes at least one of the following:
+  - New or changed user-facing screens, flows, or interaction steps
+  - UX/UI design updates (layouts, components, style guide, or visual assets)
+  - User-facing content changes requiring UX review (labels, messages, microcopy)
+  - New or modified accessibility or usability requirements
 - **Design Sub-Task**: Must be `Closed` before other sub-tasks can start (DoR for `Open` stage)
-- **Development Sub-Task**: Can start when Story is `Open`, must be `Closed` before `QA` stage
+- **Development Sub-Task**: Can start when Story is `Open`, must be `Closed` before `QA` stage; comments must list created/modified/deleted files
 - **UnitTest Sub-Task**: Can start when related Development sub-task in `Resolved`, must be `Closed` before `QA`
-- **CodeReview Sub-Task**: Starts when related Development sub-task in `Resolved`, must be `Closed` before `QA`
+- **CodeReview Sub-Task**: Created in `New` and blocked until related Development sub-task is `Resolved`; uses Open → Correction → Corrected loop until approved; must be `Closed` before `QA`
 - **TestCase Sub-Task**: Can start when Story is `Open`, must be `Closed` before TestExec starts
 - **TestExec Sub-Task**: Starts when related TestCase is `Closed` and Development sub-tasks are `Closed`
 - **DevOps Sub-Task**: Can run in parallel with development
 - **Bug Sub-Task**: Created during `QA` stage, must be `Closed` before `Deployment`
 - **Question Sub-Task**: Can be created at any time, may block parent progress
 
+**CodeReview Sub-Task Workflow Override**:
+
+CodeReview sub-tasks use a specialized review cycle instead of the generic sub-task statuses.
+
+| Status | Description | Allowed Transitions |
+| -------- | ------------- | --------------------- |
+| `New` | Created, waiting for Development to reach Resolved | → Open, → Blocked |
+| `Open` | Review in progress by reviewer | → Correction, → Closed, → Blocked |
+| `Correction` | Corrections requested, assigned to implementer | → Corrected, → Blocked |
+| `Corrected` | Corrections applied, back to reviewer | → Correction, → Closed, → Blocked |
+| `Blocked` | Cannot proceed | → Open, → Correction, → Corrected |
+| `Closed` | Review approved and finalized | (terminal) |
+
+**Workflow Rules**:
+
+- CodeReview created in `New` with reviewer assigned and linked to Development sub-task.
+- Reviewer must not be the implementer.
+- Developer work reviewed by Architect; UX/UI work reviewed by Business Analyst and Architect (two CodeReview tasks).
+- CodeReview is blocked by the Development sub-task until Development is `Resolved`.
+- When Development becomes `Resolved`, Development is blocked by CodeReview and CodeReview moves to `Open`.
+- Corrections are handled via `Correction` → `Corrected` loop until reviewer approves.
+- When CodeReview is `Closed`, Development is unblocked and can be closed by implementer.
+
 #### 4.1.5 Question Sub-Task Statuses
 
 | Status | Description | Allowed Transitions |
 | -------- | ------------- | --------------------- |
-| `Open` | Awaiting answer | → In Progress |
-| `In Progress` | Being researched/answered | → Resolved, → Canceled |
+| `New` | Created, triage and readiness | → Open, → Blocked |
+| `Open` | Awaiting answer | → In Progress, → Blocked |
+| `In Progress` | Being researched/answered | → Clarification, → Resolved, → Canceled, → Blocked |
+| `Clarification` | Requester provides additional context | → Clarified, → Blocked |
+| `Clarified` | Addressee reviews clarification | → Clarification, → Resolved, → Blocked |
 | `Resolved` | Answer provided | → Closed |
+| `Blocked` | Waiting on dependency/consultation | → Open, → In Progress, → Clarification, → Clarified |
 | `Closed` | Archived | (terminal) |
 | `Canceled` | No longer relevant | (terminal) |
+
+**Discussion Process**: When addressee needs clarification, question moves to Clarification (requester provides context) → Clarified (addressee reviews) → either Resolved or back to Clarification for iterative discussion.
 
 **Note**: Question sub-tasks typically block parent ticket progress until answered
 
@@ -798,6 +983,7 @@ After frontmatter, each ticket file contains:
 
 | Status | Description | Allowed Transitions |
 | -------- | ------------- | --------------------- |
+| `New` | Created, triage and readiness | → Open |
 | `Open` | Defect reported | → In Progress |
 | `In Progress` | Being fixed | → Resolved |
 | `Resolved` | Fix ready/deployed | → Closed |
@@ -814,10 +1000,12 @@ After frontmatter, each ticket file contains:
 
 | Status | Description | Allowed Transitions |
 | -------- | ------------- | --------------------- |
-| `New` | Request submitted | → Under Review |
-| `Under Review` | HR/Architect reviewing | → Approved, → Rejected |
-| `Approved` | Request approved | → In Progress |
-| `In Progress` | Resource being created/configured | → Resolved |
+| `New` | Request submitted | → Open, → Blocked |
+| `Open` | Triage and readiness | → Under Review, → Blocked |
+| `Under Review` | HR/Architect reviewing | → Approved, → Rejected, → Blocked |
+| `Approved` | Request approved | → In Progress, → Blocked |
+| `In Progress` | Resource being created/configured | → Resolved, → Blocked |
+| `Blocked` | Cannot proceed (dependency) | → New, → Open, → Under Review, → Approved, → In Progress |
 | `Resolved` | Resource ready and deployed | → Closed |
 | `Closed` | Request fulfilled and archived | (terminal) |
 | `Rejected` | Request denied | (terminal) |
@@ -894,10 +1082,10 @@ After frontmatter, each ticket file contains:
 **Feature Request Rules** (16-Stage Workflow):
 
 - Stage 0-1: `New` → `Open` (prioritized by Project Owner)
-- Stage 2-4: `Open` → `Analysis` (BA-SUB and SA-SUB created automatically for ANALYSIS stage)
-- Stage 4: `Analysis` → `In Development` (when ANALYSIS sub-tasks Closed)
-- Stage 5-7: `In Development` (BA-SUB and SA-SUB created automatically for DESIGN stage)
-- Stage 7: `In Development` → `Waiting for Implementation` (when DESIGN sub-tasks Closed, Epics and Stories created)
+- Stage 2-4: `Open` → `Analysis` (BA-SUB and SA-SUB created automatically for ANALYSIS stage; UX-SUB created when Feature meets UX criteria)
+- Stage 4: `Analysis` → `In Development` (when BA-SUB and SA-SUB Closed, plus UX-SUB Closed when it exists)
+- Stage 5-7: `In Development` (BA-SUB and SA-SUB created automatically for DESIGN stage; UX-SUB created when Feature meets UX criteria)
+- Stage 7: `In Development` → `Waiting for Implementation` (when BA-SUB and SA-SUB Closed, plus UX-SUB Closed when it exists; Epics and Stories created)
 - Stage 8-15: Implementation phase (Stories progressing)
 - Stage 16: `Waiting for Implementation` → `Resolved` (all Epics Done) → `Closed`
 - Cannot skip stages
@@ -933,38 +1121,74 @@ After frontmatter, each ticket file contains:
 6. **BUG-SUB** created during TESTEXEC, must all be Closed before Deployment
 7. **QUESTION** sub-tasks can be created anytime, may block progress
 
-**BA-SUB and SA-SUB Rules** (Feature Request stages):
+**BA-SUB, SA-SUB, and UX-SUB Rules** (Feature Request stages):
 
 - Created automatically at `Analysis` stage (one BA-SUB, one SA-SUB)
 - Created automatically at `In Development` stage (one BA-SUB, one SA-SUB)
+- UX-SUB created at `Analysis` or `In Development` when Feature meets UX criteria
 - Must be Closed before Feature Request can advance to next stage
 - Time reported by assigned analyst/architect
 
 **Question Sub-Task Rules**:
 
 - Can be created as child of any task or sub-task
-- `Open` → `In Progress` (being researched) → `Resolved` (answer provided) → `Closed`
+- Basic flow: `New` → `Open` → `In Progress` → `Resolved` → `Closed`
+- Discussion flow: `In Progress` → `Clarification` (requester clarifies) → `Clarified` (addressee reviews) → `Resolved` or back to `Clarification`
+- Can be `Blocked` at any stage when participant needs consultation (creates nested QUESTION)
 - Answer must be in comments or Answer section
 - When Closed with resolution=Done, copy to project_qa.md
 - Typically blocks parent ticket until resolved
+- Blocking links stored as directed links in .link-index.csv (source=question, target=parent, type=Blocks)
 
 **Bug (Production/UAT) Rules**:
 
-- Created in `Open` by QA/L2 support (requires DoR: repro steps, logs, version)
+- Created in `Open` by QA/L2 support (requires entry criteria: repro steps, logs, version)
 - `Open` → `In Progress` (developer fixing) → `Resolved` (fix deployed) → `Closed`
 - May link to Feature Request (if enhancement needed)
 - Resolution types: Done, Rejected (not-a-bug), Canceled, Duplicated
 
-### 4.3 Definition of Ready (DoR) and Definition of Done (DoD)
+### 4.3 Readiness and Completion Criteria
 
-#### 4.3.1 Feature Request DoR/DoD
+#### 4.3.0 DoD Placement Principle
 
-**DoR for Analysis Stage** (to enter `Analysis` from `Open`):
+**Definition of Done (DoD) Placement Rule**:
+
+DoD criteria must be checked in the stage where actual work activities are performed, not in subsequent verification stages.
+
+**Stage Responsibilities**:
+
+1. **New Stage**: DoD validates readiness to begin work (assignee set, context reviewed, blockers identified, required fields validated)
+
+2. **Open Stage**: DoD validates prerequisites to start execution (dependencies met, resources available, scope defined)
+
+3. **In Progress Stage** (or equivalent work execution stage): 
+   - Contains actual work activities (implementation, testing, analysis, documentation)
+   - **DoD to move to Resolved** checks completion of work performed in this stage
+   - Example DoD: code committed, tests written, requirements documented, design complete
+
+4. **Resolved Stage**:
+   - Manages blocker resolution (remove resolved blocker links, unblock dependent tickets)
+   - Cross-ticket synchronization (wait for peer sub-tasks in BA/SA/UX, QA verification for Bug fixes)
+   - Priority adjustments for blocking relationships
+   - **DoD to move to Closed** checks blocker status only:
+     - Ticket not blocked (no active is-blocked-by links)
+     - Ticket doesn't block others (all dependent tickets unblocked or resolved)
+     - Additional ticket-specific verification completed (e.g., QA sign-off, approvals)
+
+5. **Closed Stage**: Archive only; no activities or verification
+
+**Exception**: Parent tickets (Feature Request, Developer Story, Epic) coordinate child tickets/sub-tasks. Their "work" is monitoring child completion, so DoD in stage-specific statuses (Analysis, Development, QA, etc.) appropriately checks sub-task closure.
+
+**Special Workflows**: CodeReview and Question sub-tasks have unique stage flows (Open → Correction/In Progress → Corrected/Resolved → Closed) with DoD placement adapted to their specific activities.
+
+#### 4.3.1 Feature Request Criteria
+
+**Completion criteria to move to Analysis** (checked in `Open`):
 
 - [ ] Business Case defined
 - [ ] Acceptance and Evaluation Criteria prepared by Product Owner
 
-**DoD for Analysis Stage** (to exit `Analysis` to `In Development`):
+**Completion criteria to move to In Development**:
 
 - [ ] BA Sub-Task (ANALYSIS) Closed with DoD met:
   - Finite set of business requirements defined
@@ -979,8 +1203,15 @@ After frontmatter, each ticket file contains:
   - General implementation approach formulated
   - Technology stack defined
   - General migration approach defined
+- [ ] UX Sub-Task (ANALYSIS) Closed with DoD met (when UX-SUB exists):
+  - UX analysis complete and documented
+  - UX requirements consistent with business requirements
+  - UX analysis consistent with solution architecture
+  - UX artifacts stored/linked (flows, wireframes, personas as applicable)
+  - BA-SUB-001 and SA-SUB-001 in Resolved status
+- [ ] All links registered in tracker/.link-index.csv
 
-**DoD for In Development Stage** (to exit to `Waiting for Implementation`):
+**Completion criteria to move to Waiting for Implementation**:
 
 - [ ] BA Sub-Task (DESIGN) Closed with DoD met:
   - Detailed requirements: logic flow, UI mocks, API specs, data structures
@@ -994,26 +1225,35 @@ After frontmatter, each ticket file contains:
   - Non-functional requirements defined for developers
   - Infrastructure changes identified and communicated
   - Migration procedure described step-by-step
+- [ ] UX Sub-Task (DESIGN) Closed with DoD met (when UX-SUB exists):
+  - UX design complete and documented
+  - UX design consistent with business requirements and solution architecture
+  - UI specifications and graphics completed (screens, components, style guide)
+  - UX assets linked in comments.md
+  - BA-SUB-002 and SA-SUB-002 in Resolved status
+- [ ] All links registered in tracker/.link-index.csv
 
-#### 4.3.2 Epic DoR/DoD
+#### 4.3.2 Epic Criteria
 
-**DoR**:
+**Completion criteria to move to In Progress**:
 
 - [ ] Business requirement (Feature Request) exists requiring this function
 - [ ] Epic created and linked to Feature Request
 
-**DoD**:
+**Completion criteria to move to Done**:
 
 - [ ] All linked Developer Stories are Closed
+- [ ] All links registered in tracker/.link-index.csv
 
-#### 4.3.3 Developer Story DoR/DoD
+#### 4.3.3 Developer Story Criteria
 
-**DoR for Grooming Stage**:
+**Completion criteria to move to Grooming**:
 
 - [ ] DoD criteria met for all BA-SUB and SA-SUB in parent Feature Request (DESIGN stage)
+- [ ] UX-SUB (DESIGN) Closed when UX-SUB exists in parent Feature Request
 - [ ] Release Notes field filled with meaningful description
 
-**DoR for Open Stage** (to start implementation):
+**Completion criteria to move to Development**:
 
 - [ ] Task description reviewed by all Team Leads (Dev, QA, DevOps)
 - [ ] All team members understand task details
@@ -1022,69 +1262,89 @@ After frontmatter, each ticket file contains:
 - [ ] Acceptance criteria defined for all sub-tasks
 - [ ] ALL sub-tasks estimated (story points for story, hours for sub-tasks)
 
-**DoD for Story** (before Closed):
+**Completion criteria to move to Closed**:
 
 - [ ] All sub-tasks Closed
 - [ ] Backward compatibility guaranteed OR new major version number increased
 - [ ] All acceptance criteria met
 - [ ] Deployed to Production successfully
 - [ ] Release Notes completed
+- [ ] All links registered in tracker/.link-index.csv
 
-#### 4.3.4 Sub-Task DoR/DoD
+#### 4.3.4 Sub-Task Criteria
 
 **BA Sub-Task (ANALYSIS Stage)**:
 
-- DoR: See Feature Request DoR for Analysis
-- DoD: See Feature Request DoD for Analysis (BA portion)
+- Entry criteria: See Feature Request completion criteria to move to Analysis (BA portion)
+- Completion criteria: See Feature Request completion criteria to move to In Development (BA portion)
 
 **SA Sub-Task (ANALYSIS Stage)**:
 
-- DoR: Business requirements in place, Acceptance Criteria prepared
-- DoD: See Feature Request DoD for Analysis (SA portion)
+- Entry criteria: Business requirements in place, Acceptance Criteria prepared
+- Completion criteria: See Feature Request completion criteria to move to In Development (SA portion)
+
+**UX Sub-Task (ANALYSIS Stage)**:
+
+- Entry criteria: Business case defined, Acceptance Criteria prepared
+- Completion criteria: See Feature Request completion criteria to move to In Development (UX portion)
 
 **BA Sub-Task (DESIGN Stage)**:
 
-- DoR: DoD of BA Sub-Task for ANALYSIS stage met
-- DoD: See Feature Request DoD for In Development (BA portion)
+- Entry criteria: Completion criteria for BA Sub-Task (ANALYSIS Stage) met
+- Completion criteria: See Feature Request completion criteria to move to Waiting for Implementation (BA portion)
 
 **SA Sub-Task (DESIGN Stage)**:
 
-- DoR: DoD of BA Sub-Task for ANALYSIS stage met
-- DoD: See Feature Request DoD for In Development (SA portion)
+- Entry criteria: Completion criteria for BA Sub-Task (ANALYSIS Stage) met
+- Completion criteria: See Feature Request completion criteria to move to Waiting for Implementation (SA portion)
+
+**UX Sub-Task (DESIGN Stage)**:
+
+- Entry criteria: Completion criteria for BA Sub-Task (ANALYSIS Stage) met
+- Completion criteria: See Feature Request completion criteria to move to Waiting for Implementation (UX portion)
 
 **Design Sub-Task** (Developer Story grooming/estimation):
 
-- DoR: DoD for parent Story's Grooming stage satisfied
-- DoD:
+- Entry criteria: Completion criteria for parent Story to move to Grooming satisfied
+- Completion criteria:
   - [ ] ALL sub-tasks created for parent Story
   - [ ] ALL sub-tasks estimated (hours)
   - [ ] Team participated in grooming session (time reported)
+  - [ ] All links registered in tracker/.link-index.csv
 
 **Development Sub-Task**:
 
-- DoR: DoR for parent Story's Open stage satisfied
-- DoD:
+- Entry criteria: Completion criteria for parent Story to move to Development satisfied
+- Completion criteria:
   - [ ] All code committed to repository
   - [ ] Ready for peer review (Pull Request created for git)
+  - [ ] Comments include list of created/modified/deleted files
   - [ ] Time reported
+  - [ ] All links registered in tracker/.link-index.csv
 
 **UnitTest Sub-Task**:
 
-- DoR: DoR for parent Story's Open stage satisfied
-- DoD:
+- Entry criteria: Completion criteria for parent Story to move to Development satisfied
+- Completion criteria:
   - [ ] All unit tests written and committed
   - [ ] All tests passing
   - [ ] Ready for review (Pull Request created)
   - [ ] Time reported
+  - [ ] All links registered in tracker/.link-index.csv
 
 **CodeReview Sub-Task**:
 
-- DoR: Related Development sub-task code committed (Pull Request created)
-- DoD:
-  - [ ] Code reviewed
-  - [ ] Review comments addressed
-  - [ ] Code approved and merged
+- Entry criteria:
+  - [ ] Related Development sub-task is `Resolved` (code committed, PR created)
+  - [ ] Reviewer assigned and is NOT the implementer
+  - [ ] Reviewer assigned per policy (Architect for developer work; BA + Architect for UX/UI work)
+  - [ ] Review task in `Open` status (unblocked by Development)
+- Completion criteria:
+  - [ ] Review completed and approved by reviewer
+  - [ ] Review comments addressed or corrective actions documented
+  - [ ] Code/design meets quality standards
   - [ ] Time reported
+  - [ ] All links registered in tracker/.link-index.csv
 
 **TestCase Sub-Task**:
 
@@ -1093,6 +1353,7 @@ After frontmatter, each ticket file contains:
   - [ ] Test Cases created in tracking system
   - [ ] Test Set with full set of required tests linked to parent Story
   - [ ] Time reported
+  - [ ] All links registered in tracker/.link-index.csv
 
 **TestExec Sub-Task**:
 
@@ -1103,6 +1364,7 @@ After frontmatter, each ticket file contains:
   - [ ] All related Test Cases executed
   - [ ] No open defects (BUG-SUB) in parent Story
   - [ ] Time reported
+  - [ ] All links registered in tracker/.link-index.csv
 
 **DevOps Sub-Task**:
 
@@ -1111,6 +1373,7 @@ After frontmatter, each ticket file contains:
   - [ ] Work done and ready for use
   - [ ] Specific acceptance criteria met (defined in sub-task)
   - [ ] Time reported
+  - [ ] All links registered in tracker/.link-index.csv
 
 **Bug Sub-Task** (found during QA):
 
@@ -1127,6 +1390,7 @@ After frontmatter, each ticket file contains:
   - [ ] Binary artifacts ready for testing
   - [ ] Re-tested and verified
   - [ ] Time reported
+  - [ ] All links registered in tracker/.link-index.csv
 
 **Question Sub-Task**:
 
@@ -1139,11 +1403,13 @@ After frontmatter, each ticket file contains:
   - [ ] Supporting and related documentation studied
   - [ ] Question analyzed, related docs/tickets explored
   - [ ] Investigation completed (if required)
-  - [ ] Clarification questions asked and answered (if needed)
+  - [ ] Clarification discussion completed (Clarification/Clarified cycle if needed)
   - [ ] Question answered in comments with links to supporting documents
   - [ ] Related activities planned (if answer implies changes)
   - [ ] Answer copied to project_qa.md
   - [ ] Time reported
+  - [ ] Blocking link removed from tracker/.link-index.csv (source=question, target=parent, type=Blocks)
+  - [ ] Parent ticket returned to prior status
 
 **Bug (Production/UAT)**:
 
@@ -1160,6 +1426,7 @@ After frontmatter, each ticket file contains:
   - [ ] Feature Request created/mapped with new requirements (if enhancement needed)
   - [ ] Fix tested and verified
   - [ ] Time reported
+  - [ ] All links registered in tracker/.link-index.csv
 
 **Resource Request**:
 
@@ -1177,6 +1444,7 @@ After frontmatter, each ticket file contains:
   - [ ] Resource registered in available_resources.md
   - [ ] Documentation updated (if applicable)
   - [ ] Requester notified of resource availability
+  - [ ] All links registered in tracker/.link-index.csv
 
 ### 4.4 Status Update Process
 
@@ -1212,218 +1480,380 @@ Started implementation of database service layer.
 
 ---
 
-## Comment by python-dev on 2026-01-04T14:15:00Z
-
-Connection pooling implemented. Ready for QA.
-
-**Status changed**: Development → QA
-```
-
-### 5.2 Comment Format
-
-```markdown
-## Comment by {author} on {ISO8601-timestamp}
-
-{Comment body in markdown}
-
-**Status changed**: {old-status} → {new-status}  <!-- Optional -->
-**Assignee changed**: {old} → {new}  <!-- Optional -->
-
----
-```
-
-### 5.3 Comment Guidelines
-
-- Use `---` separator between comments
-- Include author and timestamp in header
-- Support Markdown formatting in body
-- Use `@agent-name` or `@person` for mentions
-- Optionally include metadata changes in comment
-
----
-
 ## 6. Links Between Tickets
 
-### 6.1 Link Types
+### 6.1 Link Storage Model
 
-**From tickets_description.md - Official Link Types**:
+All relationships between tickets are stored in a centralized **`.link-index.csv`** file located in the tracker root (`tracker/.link-index.csv`). This design provides:
 
-| Link Type | Direction | Used Between | Description |
-| ----------- | ----------- | -------------- | ------------- |
-| `Epic Link` (field) | Dev Story → Epic | Developer Story references Epic | Stored in Developer Story frontmatter `epic` field for reporting/grouping (inherited from parent Feature Request's Epic association) |
-| `Feature Contains` | Feature → Epic | Feature Request organizes Epics | Bidirectional relationship |
-| `is contained in Feature` | Epic → Feature | Epic part of Feature Request | Reverse of "Feature Contains" |
-| `Contains` | Feature → Dev Story | Feature Request includes Developer Story | Bidirectional relationship |
-| `Contained in` | Dev Story → Feature | Developer Story implements Feature Request | Reverse of "Contains" |
-| `comes from` | Bug → Feature | Bug investigation created Feature Request | Optional |
-| `goes to` | Feature → Bug | Feature Request resulted from Bug | Reverse of "comes from" |
-| `duplicates` | Any → Any | This ticket duplicates another | For resolution=Duplicated |
-| `duplicated by` | Any → Any | This ticket is duplicated by another | Reverse of "duplicates" |
-| `blocks` | Any → Any | This ticket blocks another | Dependencies |
-| `is-blocked-by` | Any → Any | Blocked by another ticket | Reverse of "blocks" |
-| `relates-to` | Any → Any | General relationship | Bidirectional |
-| `depends-on` | Any → Any | Technical dependency | Dependencies |
-| `is-dependency-for` | Any → Any | Other ticket depends on this | Reverse of "depends-on" |
-| `asks-about` | Question → Parent | Question asks about parent ticket | For Question sub-tasks |
-| `has-question` | Parent → Question | Ticket has question sub-task | Reverse of "asks-about" |
+- **Single Source of Truth**: One CSV file stores all relationship data
+- **Directed Links**: Each link has explicit source and target with defined roles
+- **Atomic Operations**: All link operations modify a single file
+- **Bidirectional Semantics**: Preserved through role pairs on single link record
+- **No Synchronization Issues**: Eliminates need to update multiple files
 
-### 6.2 Links File Structure
+**Design Rationale**:
+- Previous design used distributed `links.md` files requiring bidirectional synchronization
+- Centralized model reduces complexity and improves data consistency
+- CSV format enables efficient querying with standard tools (PowerShell, Python, bash)
 
-**Feature Request links.md**:
+### 6.2 Link Index Schema
 
-```markdown
-# Links for FEATURE-001
+The `.link-index.csv` file uses the following structure:
 
-## Feature Contains (Epics organized by this Feature)
-- [EPIC-001](../EPIC-001/epic.md) - User authentication and authorization
-- [EPIC-002](../EPIC-002/epic.md) - Database connection pooling
-
-## Contains (Developer Stories implementing this Feature)
-- [DEV-STORY-001](DEV-STORY-001/developer-story.md) - Implement OAuth2 authentication
-- [DEV-STORY-003](DEV-STORY-003/developer-story.md) - PostgreSQL connection pool
-
-## Comes From (Bugs that led to this Feature Request)
-- [BUG-005](../BUG-005/bug.md) - Authentication timeout issue in production
+```csv
+link_id,source_ticket,target_ticket,link_type,source_role,target_role,created,created_by,comment
+LINK-00001,FEATURE-001,EPIC-001,FeatureContains,Feature Contains,Is Contained In Feature,2026-01-18T20:00:00Z,architect,Initial link between feature and epic
+LINK-00002,DEV-STORY-001,FEATURE-001,Contains,Contained In,Contains,2026-01-18T20:05:00Z,developer,Story implements feature requirements
+LINK-00003,DEV-STORY-002,DEV-STORY-001,Blocks,Blocks,Is Blocked By,2026-01-18T20:10:00Z,developer,Must complete authentication before session management
 ```
 
-**Epic links.md**:
+**Column Definitions**:
 
-```markdown
-# Links for EPIC-001
+| Column | Type | Required | Description |
+|--------|------|----------|-------------|
+| `link_id` | String | Yes | Unique identifier (format: LINK-XXXXX) |
+| `source_ticket` | String | Yes | Source ticket ID (e.g., FEATURE-001) |
+| `target_ticket` | String | Yes | Target ticket ID (e.g., EPIC-001) |
+| `link_type` | String | Yes | Standardized link type (see §6.3) |
+| `source_role` | String | Yes | Relationship from source perspective |
+| `target_role` | String | Yes | Relationship from target perspective |
+| `created` | ISO8601 | Yes | Creation timestamp |
+| `created_by` | String | Yes | Agent or user who created link |
+| `comment` | String | No | Optional description or context |
 
-## Feature Contains (Feature Requests that are part of this Epic)
-- [FEATURE-001](../FEATURE-001/feature-request.md) - User authentication system
-- [FEATURE-003](../FEATURE-003/feature-request.md) - Session management
+**Link ID Assignment**:
+- Sequential counter maintained in `.tracker-config.md`
+- Format: `LINK-` + 5-digit zero-padded number
+- Counter incremented atomically during link creation
 
-## Relates To
-- [EPIC-002](../EPIC-002/epic.md) - Related security improvements epic
+### 6.3 Link Types and Role Mapping
+
+Standardized link types with explicit source and target roles:
+
+| Link Type | Source Role | Target Role | Usage | Example |
+|-----------|-------------|-------------|-------|---------|
+| **FeatureContains** | Feature Contains | Is Contained In Feature | Feature ↔ Epic | Feature organizes Epic into business scenario |
+| **Contains** | Contained In | Contains | Dev Story ↔ Feature | Dev Story implements Feature |
+| **ParentChild** | Parent Of | Child Of | Parent ↔ Sub-Task | Generic parent-child for Work Items |
+| **Blocks** | Blocks | Is Blocked By | Any ↔ Any | Dependency blocking progress |
+| **DependsOn** | Depends On | Is Dependency For | Any ↔ Any | Technical dependency |
+| **RelatesTo** | Relates To | Relates To | Any ↔ Any | General association (symmetric) |
+| **BugFeature** | Goes To | Comes From | Bug ↔ Feature | Bug led to Feature Request |
+| **Question** | Asks About | Has Question | Question Sub-Task ↔ Parent | Question about parent ticket |
+| **EpicLink** | References Epic | Referenced By Dev Story | Dev Story → Epic | Epic reference for reporting (read-only, inherited from Feature) |
+
+**Notes**:
+- `EpicLink` is typically auto-created when Dev Story created under Feature with Epic association
+- `ParentChild` used for Work Item sub-tasks under TASK tickets
+- Roles define relationship semantics from both perspectives
+- Single CSV row replaces previous bidirectional `links.md` entries
+
+### 6.4 Link Management Operations
+
+#### 6.4.1 Creating Links
+
+**Process**:
+
+1. **Validate Prerequisites**:
+   - Source and target tickets exist
+   - Link type is valid (see §6.3)
+   - No duplicate link exists (same source, target, link_type)
+
+2. **Generate Link ID**:
+   - Read `link_id_counter` from `.tracker-config.md`
+   - Format as `LINK-{counter:05d}`
+   - Increment counter in config
+
+3. **Append to CSV**:
+   ```csv
+   LINK-00042,TASK-005,TASK-003,Blocks,Blocks,Is Blocked By,2026-01-18T23:50:00Z,architect,Task-005 depends on Task-003 completion
+   ```
+
+4. **Update Ticket Timestamps**:
+   - Update `updated` field in both source and target tickets
+
+5. **Add Comment** (optional):
+   - Document link creation in source ticket's comments.md
+
+**PowerShell Example**:
+```powershell
+$newLink = "LINK-00042,TASK-005,TASK-003,Blocks,Blocks,Is Blocked By,2026-01-18T23:50:00Z,architect,Dependency documented"
+Add-Content -Path "tracker/.link-index.csv" -Value $newLink
 ```
 
-**Developer Story links.md**:
+**Python Example**:
+```python
+import csv
+from datetime import datetime
 
-```markdown
-# Links for DEV-STORY-001
+link = {
+    'link_id': 'LINK-00042',
+    'source_ticket': 'TASK-005',
+    'target_ticket': 'TASK-003',
+    'link_type': 'Blocks',
+    'source_role': 'Blocks',
+    'target_role': 'Is Blocked By',
+    'created': datetime.now().isoformat() + 'Z',
+    'created_by': 'architect',
+    'comment': 'Dependency documented'
+}
 
-## Epic Reference (for reporting/grouping)
-- [EPIC-001](../../EPIC-001/epic.md) - User authentication and authorization (inherited from parent Feature Request)
-
-## Contained In (Parent Feature Request)
-- [FEATURE-001](../feature-request.md) - Authentication and Security Improvements
-
-## Blocks
-- [DEV-STORY-005](../../EPIC-002/DEV-STORY-005/developer-story.md) - Cannot start until OAuth2 is complete
-
-## Depends On
-- [DEV-STORY-003](../DEV-STORY-003/developer-story.md) - Requires database setup from this story
-
-## Has Question
-- [QUESTION-001](QUESTION-001/subtask.md) - Clarification on OAuth2 provider selection
+with open('tracker/.link-index.csv', 'a', newline='') as f:
+    writer = csv.DictWriter(f, fieldnames=link.keys())
+    writer.writerow(link)
 ```
 
-**Bug (Production/UAT) links.md**:
+#### 6.4.2 Deleting Links
 
-```markdown
-# Links for BUG-001
+**Process**:
 
-## Goes To (Feature Request created from this bug)
-- [FEATURE-003](../FEATURE-003/feature-request.md) - Performance optimization required
+1. **Locate Link**:
+   - Search `.link-index.csv` by `link_id` or combination of source/target/type
+   
+2. **Remove Row**:
+   - Read entire CSV
+   - Filter out target row
+   - Write back to file
 
-## Duplicates
-- [BUG-015](../BUG-015/bug.md) - Same issue reported earlier
+3. **Update Timestamps**:
+   - Update `updated` field in both source and target tickets
 
-## Relates To
-- [DEV-STORY-042](../EPIC-005/DEV-STORY-042/developer-story.md) - Original implementation with issue
+4. **Document Change**:
+   - Add comment to source ticket explaining deletion
+
+**PowerShell Example**:
+```powershell
+$links = Import-Csv "tracker/.link-index.csv"
+$links | Where-Object { $_.link_id -ne "LINK-00042" } | Export-Csv "tracker/.link-index.csv" -NoTypeInformation
 ```
 
-**Question Sub-Task links.md**:
+**Python Example**:
+```python
+import csv
 
-```markdown
-# Links for QUESTION-001
+links = []
+with open('tracker/.link-index.csv', 'r') as f:
+    reader = csv.DictReader(f)
+    links = [row for row in reader if row['link_id'] != 'LINK-00042']
 
-## Asks About (Parent ticket)
-- [DEV-001](../subtask.md) - Development sub-task requiring clarification
+with open('tracker/.link-index.csv', 'w', newline='') as f:
+    if links:
+        writer = csv.DictWriter(f, fieldnames=links[0].keys())
+        writer.writeheader()
+        writer.writerows(links)
 ```
 
-### 6.3 Link Management in Frontmatter vs links.md
+#### 6.4.3 Querying Links
 
-**Frontmatter Fields** (required relationships):
+**Find All Links for Ticket** (source or target):
 
-```yaml
-# In Developer Story frontmatter
-parent: FEATURE-001           # Parent Feature Request (folder relationship)
-epic: EPIC-001                # Epic reference (for queries/reports - inherited from Feature Request)
-feature_request: FEATURE-001  # Feature Request relationship (same as parent)
+```powershell
+# PowerShell
+Import-Csv "tracker/.link-index.csv" | Where-Object { 
+    $_.source_ticket -eq "TASK-005" -or $_.target_ticket -eq "TASK-005" 
+}
 ```
 
-**links.md File** (additional relationships):
+```python
+# Python
+import csv
+ticket_id = "TASK-005"
+links = []
+with open('tracker/.link-index.csv', 'r') as f:
+    reader = csv.DictReader(f)
+    for row in reader:
+        if row['source_ticket'] == ticket_id or row['target_ticket'] == ticket_id:
+            links.append(row)
+```
 
-- Used for: blocks, depends-on, relates-to, duplicates, comes-from, has-question
-- Stores bidirectional link information
-- Contains link descriptions and context
+**Find Blocking Links** (tickets blocking specific ticket):
 
-### 6.4 Automatic Two-Way Link Management
+```powershell
+# PowerShell
+Import-Csv "tracker/.link-index.csv" | Where-Object { 
+    $_.target_ticket -eq "TASK-010" -and $_.link_type -eq "Blocks" 
+}
+```
 
-**Principle**: When a link is created from ticket A to ticket B, the system should automatically create the corresponding reverse link in ticket B.
+**Find All Links of Type**:
 
-**Bidirectional Link Pairs**:
+```python
+# Python
+link_type = "DependsOn"
+links = []
+with open('tracker/.link-index.csv', 'r') as f:
+    reader = csv.DictReader(f)
+    links = [row for row in reader if row['link_type'] == link_type]
+```
 
-- `Feature Contains` ↔ `is contained in Feature`
-- `Contains` ↔ `Contained in`
-- `comes from` ↔ `goes to`
-- `blocks` ↔ `is-blocked-by`
-- `asks-about` ↔ `has-question`
-- `duplicates` ↔ `duplicated by`
-- `relates-to` ↔ `relates-to` (symmetric)
-- `depends-on` ↔ `is-dependency-for`
+#### 6.4.4 Updating Links
 
-**Automatic Link Creation Rules**:
+Links are generally immutable except for the `comment` field. To modify link type or tickets, delete and recreate.
 
-1. When linking Epic to Feature Request:
-   - Add "Feature Contains" entry in Feature Request's `links.md`
-   - Add "is contained in Feature" entry in Epic's `links.md`
+**Update Comment**:
 
-2. When creating Developer Story under Feature Request:
-   - Set `parent: FEATURE-XXX` in Developer Story frontmatter (folder location - parent is Feature Request)
-   - Set `epic: EPIC-XXX` in Developer Story frontmatter (Epic reference for reporting - inherited from Feature Request)
-   - Set `feature_request: FEATURE-XXX` in Developer Story frontmatter (same as parent)
-   - Add "Contains" entry in Feature Request's `links.md`
-   - Add "Contained in" entry in Developer Story's `links.md`
-   - Feature Request contains Developer Stories via folder nesting (no explicit link needed in Feature Request's links.md)
+```python
+import csv
 
-3. When creating other link types:
-   - Add entry in source ticket's `links.md` under appropriate section
-   - Automatically add reverse entry in target ticket's `links.md`
+links = []
+with open('tracker/.link-index.csv', 'r') as f:
+    reader = csv.DictReader(f)
+    links = list(reader)
 
-**Link Update Process**:
+# Update specific link
+for link in links:
+    if link['link_id'] == 'LINK-00042':
+        link['comment'] = 'Updated: Critical path dependency'
 
-1. Agent creates link using standard operation
-2. System automatically creates reverse link
-3. Both links include references to each other for traceability
-4. If link creation fails on either side, rollback both
-5. Validate both tickets exist before creating links
-6. Log link creation in both tickets' comments (optional but recommended)
+with open('tracker/.link-index.csv', 'w', newline='') as f:
+    writer = csv.DictWriter(f, fieldnames=links[0].keys())
+    writer.writeheader()
+    writer.writerows(links)
+```
 
-**Link Deletion Process**:
+### 6.5 Automatic Link Creation Rules
 
-1. Agent removes link from source ticket's `links.md`
-2. System automatically removes corresponding reverse link from target ticket's `links.md`
-3. Update both tickets' `updated` timestamp
-4. Add comment in both tickets documenting link removal
-5. If deletion fails on either side, restore both links
+Certain ticket operations automatically create links:
 
-**Link Update Process (changing link type or target)**:
+1. **Creating Developer Story under Feature Request**:
+   - Auto-create `Contains` link: `FEATURE-XXX → DEV-STORY-XXX`
+   - If Feature has Epic association, auto-create `EpicLink`: `DEV-STORY-XXX → EPIC-XXX`
 
-1. Remove old link (follow Link Deletion Process)
-2. Create new link (follow Link Update Process)
-3. Add comment explaining reason for link change
+2. **Creating Question Sub-Task**:
+   - Auto-create `Question` link: `QUESTION-XXX → PARENT-XXX`
 
-### 6.5 Link Management Rules
+3. **Creating Sub-Task under Developer Story**:
+   - Auto-create `ParentChild` link: `DEV-STORY-XXX → SUBTASK-XXX`
 
-1. Links are stored in both tickets' `links.md` files (managed automatically for bidirectional links)
-2. Use relative paths to target ticket files
-3. Include brief description of relationship
-4. System ensures bidirectional consistency
-5. Frontmatter fields (`parent`, `epic`, `feature_request`) take precedence for hierarchical relationships
+4. **Creating Work Item under TASK**:
+   - Auto-create `ParentChild` link: `TASK-XXX → WORK-XXX`
+
+5. **Closing Bug as Duplicate**:
+   - Prompt to create `RelatesTo` link to original bug
+
+### 6.6 Link Consistency Validation
+
+Centralized storage simplifies consistency checks:
+
+**Validation Rules**:
+
+1. **Foreign Key Integrity**:
+   - All `source_ticket` and `target_ticket` values must reference existing tickets
+   - Check: Parse ticket folders and validate against link CSV
+
+2. **No Duplicate Links**:
+   - No two links with identical (source_ticket, target_ticket, link_type)
+   - Check: Group by these fields and flag duplicates
+
+3. **Valid Link Types**:
+   - All `link_type` values must be in §6.3 table
+   - Check: Validate against allowed values
+
+4. **Blocking Cycles**:
+   - No circular `Blocks` dependencies (A blocks B blocks C blocks A)
+   - Check: Build dependency graph and detect cycles
+
+5. **Link ID Uniqueness**:
+   - All `link_id` values must be unique
+   - Check: Detect duplicate IDs in CSV
+
+**Validation Script** (conceptual):
+
+```python
+import csv
+from pathlib import Path
+
+VALID_LINK_TYPES = ['FeatureContains', 'Contains', 'ParentChild', 'Blocks', 
+                    'DependsOn', 'RelatesTo', 'BugFeature', 'Question', 'EpicLink']
+
+def validate_links():
+    errors = []
+    
+    # Load existing tickets
+    tickets = set()
+    for folder in Path('tracker').iterdir():
+        if folder.is_dir() and folder.name.startswith(('EPIC-', 'FEATURE-', 'TASK-', 'BUG-')):
+            tickets.add(folder.name)
+    
+    # Load links
+    links = []
+    link_ids = set()
+    with open('tracker/.link-index.csv', 'r') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            links.append(row)
+            
+            # Check link ID uniqueness
+            if row['link_id'] in link_ids:
+                errors.append(f"Duplicate link_id: {row['link_id']}")
+            link_ids.add(row['link_id'])
+            
+            # Check foreign key integrity
+            if row['source_ticket'] not in tickets:
+                errors.append(f"Invalid source: {row['source_ticket']} in {row['link_id']}")
+            if row['target_ticket'] not in tickets:
+                errors.append(f"Invalid target: {row['target_ticket']} in {row['link_id']}")
+            
+            # Check valid link type
+            if row['link_type'] not in VALID_LINK_TYPES:
+                errors.append(f"Invalid link_type: {row['link_type']} in {row['link_id']}")
+    
+    # Check duplicate links
+    seen = set()
+    for link in links:
+        key = (link['source_ticket'], link['target_ticket'], link['link_type'])
+        if key in seen:
+            errors.append(f"Duplicate link: {key}")
+        seen.add(key)
+    
+    return errors
+```
+
+### 6.7 Migration History (Completed)
+
+**Context**: System migrated from distributed `links.md` files to centralized `.link-index.csv` in v2.4.
+
+**Migration Status**: ✅ Completed (TASK-031, TASK-032) - All links.md files removed, backup preserved.
+
+**Migration Process** (completed 2026-01-18):
+
+1. **Pre-Migration Backup**:
+   - Create full backup of tracker folder
+   - Document current state
+
+2. **Extract Links from links.md Files**:
+   - Parse all `links.md` files
+   - Extract link type, source, target, description
+
+3. **Consolidate Bidirectional Pairs**:
+   - Detect bidirectional pairs (e.g., "blocks" in A and "is-blocked-by" in B)
+   - Consolidate into single directed link with roles
+   - Assign standardized `link_type` from §6.3
+
+4. **Generate CSV**:
+   - Assign sequential `link_id` values
+   - Create `.link-index.csv` with all consolidated links
+   - Preserve link descriptions in `comment` field
+
+5. **Validation**:
+   - Run consistency checks (§6.6)
+   - Verify all relationships preserved
+   - Compare link counts (expect ~50% reduction due to consolidation)
+
+6. **Transition Period**:
+   - Kept backup in `.links-backup-20260118-174323/`
+   - Updated all documentation and instructions
+   - Trained agents on CSV operations
+
+7. **Cleanup** (Completed):
+   - Removed all 30 `links.md` files from working directories
+   - Updated `.tracker-config.md` with link storage configuration
+   - Preserved backup for audit/rollback if needed
+
+**Rollback Capability**:
+- Full backup available at `tracker/.links-backup-20260118-174323/`
+- Can regenerate `links.md` files from CSV if needed (not recommended)
 
 ---
 
@@ -1617,16 +2047,16 @@ Single-value field for primary system component:
 
 ---
 
-## 8. Assignment System
+## 9. Assignment System
 
-### 8.1 Assignee Field
+ param($m) $num = [int]($m.Groups[1].Value -replace '### 9\.', ''); "### 10.$num"  Assignee Field
 
 - Single assignee per ticket
 - Value: agent name or person identifier
 - Examples: `python-dev`, `architect`, `qa-eng`, `security-eng`
 - `null` means unassigned
 
-### 8.2 Assignment Rules
+ param($m) $num = [int]($m.Groups[1].Value -replace '### 9\.', ''); "### 10.$num"  Assignment Rules
 
 1. **Open state requirement**: All tasks in `Open` state MUST have an assignee to clarify ownership and accountability
 2. **Work delegation**: Task assignee is responsible for sub-task decomposition as first activity after understanding requirements
@@ -1666,14 +2096,14 @@ Single-value field for primary system component:
 
 ---
 
-## 9. LLM Agent Operations Guide
+## 10. LLM Agent Operations Guide
 
-### 9.1 Creating a New Ticket
+### 10.1 Creating a New Ticket
 
 **Process**:
 
 1. Determine ticket type (epic, story, subtask, question)
-2. **If creating Question**: Follow Question creation process (§9.10)
+2. **If creating Question**: Follow Question creation process (§10.10)
 3. Generate next sequential ID for that type
 4. Create folder in appropriate location
 5. Create ticket file with YAML frontmatter and content
@@ -1694,11 +2124,11 @@ Single-value field for primary system component:
 8. Set status: New
 9. Set created/updated timestamps
 10. Add initial comment explaining story purpose
-11. Create "Epic Reference" link in Developer Story's links.md pointing to EPIC-001 (optional, for clarity)
+11. Add Epic Link to tracker/.link-index.csv (link_type=EpicLink, source_ticket=DEV-STORY-XXX, target_ticket=EPIC-001)
 12. Update Feature Request's status if needed (automatic based on children)
 ```
 
-**Example: Creating Epic**:
+**Example: Creating Epic (Current System v3.0)**:
 
 ```python
 # Pseudocode for agent
@@ -1708,12 +2138,23 @@ Single-value field for primary system component:
 4. Set feature_request: FEATURE-001 in frontmatter (link to Feature Request)
 5. Set status: New
 6. Set created/updated timestamps
-7. Create links.md with "is contained in Feature" link to FEATURE-001
-8. Add "Feature Contains" link in FEATURE-001/links.md pointing to this Epic
-9. Add initial comment explaining Epic purpose
+7. Add link to tracker/.link-index.csv:
+   - source_ticket: FEATURE-001
+   - target_ticket: EPIC-001
+   - link_type: FeatureContains
+   - source_role: Feature Contains
+   - target_role: Is Contained In Feature
+8. Add initial comment explaining Epic purpose
 ```
 
-### 9.2 Reading a Ticket
+**Historical Example (v2.3 - Deprecated)**:
+```python
+# OLD APPROACH - DO NOT USE
+7. Create links.md with "is contained in Feature" link to FEATURE-001
+8. Add "Feature Contains" link in FEATURE-001/links.md pointing to this Epic
+```
+
+ param($m) $num = [int]($m.Groups[1].Value -replace '### 9\.', ''); "### 10.$num"  Reading a Ticket
 
 **Process**:
 
@@ -1721,16 +2162,16 @@ Single-value field for primary system component:
 2. Parse YAML frontmatter for metadata
 3. Parse Markdown sections for content
 4. Read comments.md if exists
-5. Read links.md if exists
+5. Query links from tracker/.link-index.csv if needed
 
 **Key Points**:
 
 - Frontmatter is YAML (structured data)
 - Body is Markdown (human-readable)
 - Comments are chronological
-- Links use relative paths
+- Links stored in centralized CSV
 
-### 9.3 Updating a Ticket
+ param($m) $num = [int]($m.Groups[1].Value -replace '### 9\.', ''); "### 10.$num"  Updating a Ticket
 
 **Process**:
 
@@ -1765,7 +2206,7 @@ Single-value field for primary system component:
    - Create new bidirectional pair
 4. **Atomic operation**: Both sides must succeed or both must rollback
 
-### 9.4 Adding Comments
+ param($m) $num = [int]($m.Groups[1].Value -replace '### 9\.', ''); "### 10.$num"  Adding Comments
 
 **Process**:
 
@@ -1785,48 +2226,142 @@ Single-value field for primary system component:
 ---
 ```
 
-### 9.5 Creating and Managing Links
+### 10.5 Creating and Managing Links
+
+All link operations now use the centralized **`tracker/.link-index.csv`** file. No individual `links.md` files are created or maintained.
 
 **Creating a New Link**:
 
-1. **Validate prerequisites**:
-   - Source ticket exists
-   - Target ticket exists
-   - Link type is valid for these ticket types
-   - No duplicate link already exists
-2. Check if `links.md` exists in source ticket folder
-3. If not, create with header: `# Links for {TICKET-ID}`
-4. Add link under appropriate section based on link type
-5. Use relative path to target ticket file
-6. **For bidirectional links**:
-   - Determine reverse link type from mapping (\u00a76.4)
-   - Check if target's `links.md` exists, create if needed
-   - Add reverse link in target's `links.md` under appropriate section
-   - Update both tickets' `updated` timestamp
-   - Optionally add comment in both tickets documenting the link
-7. **Verify consistency**: Read both files to confirm links created correctly
+1. **Validate Prerequisites**:
+   - Source ticket exists (verify folder exists)
+   - Target ticket exists (verify folder exists)
+   - Link type is valid (see §6.3 for standardized types)
+   - No duplicate link exists (query CSV for same source/target/type combination)
+
+2. **Generate Link ID**:
+   - Read `link_id_counter` from `tracker/.tracker-config.md`
+   - Format as `LINK-{counter:05d}` (e.g., LINK-00042)
+   - Increment counter in `.tracker-config.md`
+
+3. **Append to CSV**:
+   ```python
+   import csv
+   from datetime import datetime
+   
+   link_data = {
+       'link_id': 'LINK-00042',
+       'source_ticket': 'TASK-005',
+       'target_ticket': 'TASK-003',
+       'link_type': 'Blocks',
+       'source_role': 'Blocks',
+       'target_role': 'Is Blocked By',
+       'created': datetime.now().isoformat() + 'Z',
+       'created_by': 'architect',
+       'comment': 'Task-005 depends on Task-003 completion'
+   }
+   
+   with open('tracker/.link-index.csv', 'a', newline='') as f:
+       writer = csv.DictWriter(f, fieldnames=link_data.keys())
+       writer.writerow(link_data)
+   ```
+
+4. **Update Ticket Timestamps**:
+   - Update `updated` field in both source and target ticket frontmatter
+
+5. **Add Comments** (optional but recommended):
+   - Document link creation in source ticket's `comments.md`
+   - Example: "Added Blocks link to TASK-003 (LINK-00042)"
 
 **Deleting a Link**:
 
-1. **Identify link to delete** in source ticket's `links.md`
-2. Remove link entry from source ticket's `links.md`
-3. **For bidirectional links**:
-   - Determine reverse link type
-   - Remove corresponding reverse link from target ticket's `links.md`
-   - Update both tickets' `updated` timestamp
-   - Add comment in both tickets: \"Removed {link-type} link to/from {TICKET-ID}\"
-4. **Verify cleanup**: Ensure no orphaned references remain
-5. **Handle errors**: If deletion fails on one side, restore both links (rollback)
+1. **Identify Link to Delete**:
+   - By `link_id`: Most precise method
+   - Or by combination of source/target/type
 
-**Updating a Link (changing target or type)**:
+2. **Remove from CSV**:
+   ```python
+   import csv
+   
+   # Read all links except the one to delete
+   links = []
+   with open('tracker/.link-index.csv', 'r') as f:
+       reader = csv.DictReader(f)
+       links = [row for row in reader if row['link_id'] != 'LINK-00042']
+   
+   # Write back
+   with open('tracker/.link-index.csv', 'w', newline='') as f:
+       if links:
+           writer = csv.DictWriter(f, fieldnames=links[0].keys())
+           writer.writeheader()
+           writer.writerows(links)
+   ```
 
-1. Read current link details (source, target, type)
-2. **Delete old link** (follow Deleting a Link process)
-3. **Create new link** (follow Creating a New Link process)
-4. Add comment explaining why link changed
-5. **Atomic operation**: If new link creation fails, restore old link
+3. **Update Tickets**:
+   - Update `updated` timestamp in both source and target tickets
+   - Add comment: "Removed Blocks link to TASK-003 (LINK-00042)"
+
+4. **Verify Cleanup**:
+   - Query CSV to confirm link no longer exists
+   - Check for any orphaned references
+
+**Updating a Link** (changing comment):
+
+Links are generally immutable except for the `comment` field. To change link type or tickets, delete and recreate.
+
+```python
+import csv
+
+# Read all links
+links = []
+with open('tracker/.link-index.csv', 'r') as f:
+    reader = csv.DictReader(f)
+    links = list(reader)
+
+# Update specific link's comment
+for link in links:
+    if link['link_id'] == 'LINK-00042':
+        link['comment'] = 'Updated: Critical path dependency documented'
+
+# Write back
+with open('tracker/.link-index.csv', 'w', newline='') as f:
+    writer = csv.DictWriter(f, fieldnames=links[0].keys())
+    writer.writeheader()
+    writer.writerows(links)
+```
+
+**Querying Links**:
+
+Find all links for a specific ticket:
+```python
+import csv
+
+ticket_id = 'TASK-005'
+links = []
+
+with open('tracker/.link-index.csv', 'r') as f:
+    reader = csv.DictReader(f)
+    for row in reader:
+        if row['source_ticket'] == ticket_id or row['target_ticket'] == ticket_id:
+            links.append(row)
+
+# Display links from source perspective
+for link in links:
+    if link['source_ticket'] == ticket_id:
+        print(f"{link['source_role']}: {link['target_ticket']} ({link['link_type']})")
+    else:
+        print(f"{link['target_role']}: {link['source_ticket']} ({link['link_type']})")
+```
+
+PowerShell example:
+```powershell
+# Find all blocking links for TASK-010
+Import-Csv "tracker/.link-index.csv" | Where-Object { 
+    $_.target_ticket -eq "TASK-010" -and $_.link_type -eq "Blocks" 
+} | Format-Table source_ticket, source_role, created_by
+```
 
 **Bulk Link Operations**:
+
 
 When a ticket is moved, renamed, or archived:
 
@@ -1848,7 +2383,7 @@ When a ticket is moved, renamed, or archived:
 - From developer story to epic (for reporting/reference): `../../EPIC-XXX/epic.md`
 - From developer story to story in different feature request: `../../FEATURE-XXX/DEV-STORY-YYY/developer-story.md`
 
-### 9.6 Checking Ticket Hierarchy
+ param($m) $num = [int]($m.Groups[1].Value -replace '### 9\.', ''); "### 10.$num"  Checking Ticket Hierarchy
 
 **Process**:
 
@@ -1858,7 +2393,7 @@ When a ticket is moved, renamed, or archived:
 4. For epics, list child folders to find all stories
 5. For stories, list child folders to find all subtasks
 
-### 9.7 Validating Status Changes
+ param($m) $num = [int]($m.Groups[1].Value -replace '### 9\.', ''); "### 10.$num"  Validating Status Changes
 
 **Validation Checklist**:
 
@@ -1892,7 +2427,7 @@ Before changing Epic to "Done":
 - [ ] Parent Feature Request is not in "New"
 ```
 
-### 9.9 Creating Question Tickets (Special Process)
+ param($m) $num = [int]($m.Groups[1].Value -replace '### 9\.', ''); "### 10.$num"  Creating Question Tickets (Special Process)
 
 **Pre-Creation Validation** (MANDATORY):
 
@@ -1960,7 +2495,7 @@ Before changing Epic to "Done":
 - WARNING: Similar question found in project_qa.md
 - WARNING: Similar open question exists
 
-### 9.10 Answering and Resolving Questions
+ param($m) $num = [int]($m.Groups[1].Value -replace '### 9\.', ''); "### 10.$num"  Answering and Resolving Questions
 
 **Process**:
 
@@ -1993,7 +2528,7 @@ Before changing Epic to "Done":
    - Status: Answered → Closed
    - Archive in file system (remains in project_qa.md)
 
-### 9.11 Error Handling
+ param($m) $num = [int]($m.Groups[1].Value -replace '### 9\.', ''); "### 10.$num"  Error Handling
 
 **Common Scenarios**:
 
@@ -2005,7 +2540,7 @@ Before changing Epic to "Done":
 
 ---
 
-## 10. System Configuration
+## 11. System Configuration
 
 ### 10.1 Configuration File
 
@@ -2030,6 +2565,7 @@ counters:
   test-exec: 1
   devops: 1
   bug: 1
+  link_id: 1  # Counter for link IDs in .link-index.csv
 
 # Workflow Configuration
 statuses:
@@ -2131,7 +2667,7 @@ Project-specific labels can be defined here for consistency.
 
 ---
 
-## 11. README and Documentation
+## 12. README and Documentation
 
 ### 11.1 System README
 
@@ -2167,7 +2703,7 @@ File: `tracker/README.md`
 
 ---
 
-## 12. Data Integrity Rules
+## 13. Data Integrity Rules
 
 ### 12.1 Immutable Fields
 
@@ -2201,61 +2737,123 @@ File: `tracker/README.md`
 
 Agents should periodically validate:
 
-1. No orphaned children (parent exists)
-2. No broken links (targets exist)
-3. **Bidirectional link consistency**:
-   - Every `blocks` link has corresponding `is-blocked-by` in target
-   - Every `Feature Contains` has corresponding `is contained in Feature` in target
-   - Every `depends-on` has corresponding `is-dependency-for` in target
-   - Every `duplicates` has corresponding `duplicated by` in target
-   - Every `asks-about` has corresponding `has-question` in target
-   - Every `comes from` has corresponding `goes to` in target
-   - Every `Contains` has corresponding `Contained in` in target
-   - Every `relates-to` is symmetric (present in both tickets)
-4. Parent statuses reflect children
-5. All folders have required files
-6. No ID gaps or duplicates
-7. Frontmatter fields consistent with links (e.g., `epic` field matches Epic Link references)
+1. **No orphaned children** (parent exists for all child tickets)
+2. **No broken links** (all tickets referenced in `.link-index.csv` exist)
+3. **Link integrity in centralized storage** (tracker/.link-index.csv):
+   - All `source_ticket` and `target_ticket` values reference existing tickets
+   - No duplicate links (same source/target/type combination)
+   - All `link_type` values are valid standardized types (see §6.3)
+   - All `link_id` values are unique
+   - No circular blocking dependencies (detect cycles in Blocks links)
+4. **Parent statuses reflect children** (aggregation rules enforced)
+5. **All folders have required files** (ticket.md, optional comments.md)
+6. **No ID gaps or duplicates** (counter monotonically increasing)
+7. **Frontmatter fields consistent with links** (e.g., `parent` field matches parentchild links in CSV)
 
-### 12.5 Bidirectional Link Repair
+### 12.5 Link Consistency Validation
 
-**When inconsistency detected**:
-
-1. **Missing reverse link**: Create missing reverse link in target ticket
-2. **Orphaned reverse link**: Remove reverse link if source link doesn't exist
-3. **Mismatched link types**: Synchronize to match current link type mappings
-4. **Log all repairs**: Add comment in both tickets documenting repair action
-5. **Report repairs**: Generate repair summary for human review
-
-**Automatic Repair Process**:
+**Centralized CSV Validation Process**:
 
 ```python
-# Pseudocode for link consistency repair
-for each ticket in tracker:
-    for each link in ticket.links:
-        target = resolve_link(link.target)
-        if not target.exists():
-            log_error("Broken link: {ticket.id} -> {link.target}")
-            continue
+# Pseudocode for link consistency validation
+import csv
+from pathlib import Path
+
+VALID_LINK_TYPES = ['FeatureContains', 'Contains', 'ParentChild', 'Blocks', 
+                    'DependsOn', 'RelatesTo', 'BugFeature', 'Question', 'EpicLink']
+
+def validate_link_index():
+    errors = []
+    warnings = []
+    
+    # 1. Load all existing tickets
+    tickets = set()
+    for folder in Path('tracker').iterdir():
+        if folder.is_dir() and not folder.name.startswith('.'):
+            tickets.add(folder.name)
+    
+    # 2. Load and validate links
+    links = []
+    link_ids = set()
+    
+    with open('tracker/.link-index.csv', 'r') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            links.append(row)
+            
+            # Check link ID uniqueness
+            if row['link_id'] in link_ids:
+                errors.append(f"Duplicate link_id: {row['link_id']}")
+            link_ids.add(row['link_id'])
+            
+            # Check foreign key integrity
+            if row['source_ticket'] not in tickets:
+                errors.append(f"Invalid source: {row['source_ticket']} in {row['link_id']}")
+            if row['target_ticket'] not in tickets:
+                errors.append(f"Invalid target: {row['target_ticket']} in {row['link_id']}")
+            
+            # Check valid link type
+            if row['link_type'] not in VALID_LINK_TYPES:
+                errors.append(f"Invalid link_type: {row['link_type']} in {row['link_id']}")
+    
+    # 3. Check for duplicate links (same relationship)
+    seen = set()
+    for link in links:
+        key = (link['source_ticket'], link['target_ticket'], link['link_type'])
+        if key in seen:
+            errors.append(f"Duplicate link: {link['source_ticket']} -> {link['target_ticket']} ({link['link_type']})")
+        seen.add(key)
+    
+    # 4. Detect circular Blocks dependencies
+    blocks_graph = {}
+    for link in links:
+        if link['link_type'] == 'Blocks':
+            if link['source_ticket'] not in blocks_graph:
+                blocks_graph[link['source_ticket']] = []
+            blocks_graph[link['source_ticket']].append(link['target_ticket'])
+    
+    # Check for cycles
+    def has_cycle(node, visited, rec_stack):
+        visited.add(node)
+        rec_stack.add(node)
         
-        reverse_type = get_reverse_link_type(link.type)
-        if not target.has_link(reverse_type, ticket.id):
-            log_warning("Missing reverse link: {target.id} <- {ticket.id}")
-            target.add_link(reverse_type, ticket.id, "Auto-repaired")
-            target.add_comment("Auto-repaired missing reverse link from {ticket.id}")
-            target.update_timestamp()
+        for neighbor in blocks_graph.get(node, []):
+            if neighbor not in visited:
+                if has_cycle(neighbor, visited, rec_stack):
+                    return True
+            elif neighbor in rec_stack:
+                return True
+        
+        rec_stack.remove(node)
+        return False
+    
+    visited = set()
+    for node in blocks_graph:
+        if node not in visited:
+            if has_cycle(node, visited, set()):
+                errors.append(f"Circular blocking dependency detected involving {node}")
+    
+    return {'errors': errors, 'warnings': warnings}
 ```
+
+**Automatic Repair Actions**:
+
+1. **Foreign Key Violations**: Flag for manual review (cannot auto-repair)
+2. **Duplicate Link IDs**: Generate new unique ID for duplicate
+3. **Duplicate Links**: Remove duplicates, keep oldest (by `created` timestamp)
+4. **Invalid Link Types**: Flag for manual correction
+5. **Circular Dependencies**: Flag for manual resolution
 
 **Manual Intervention Required When**:
 
-- Both tickets claim to be the "source" of a relationship
-- Link types incompatible (e.g., blocks vs. relates-to)
-- Target ticket deleted but link remains
-- Circular dependency detected in blocking relationships
+- Target ticket deleted but link remains (decide: remove link or restore ticket)
+- Circular dependency detected in blocking relationships (resolve priority)
+- Link type doesn't match ticket types (data modeling issue)
+- Conflicting links (e.g., A blocks B and B blocks A with different link types)
 
 ---
 
-## 13. Search and Reporting
+## 14. Search and Reporting
 
 ### 13.1 Fast Search Index
 
@@ -2389,7 +2987,7 @@ awk -F',' 'NR>1 {print $4}' tracker/.index.csv | sort | uniq -c
 
 ---
 
-## 14. Automatic Status Changes
+## 15. Automatic Status Changes
 
 ### 14.1 Automatic Blocking from Questions
 
@@ -2486,14 +3084,24 @@ DEV-STORY-001 (status: Blocked)
 
 1. **If NO active blockers remain**:
    - Change ticket status from `Blocked` to previous valid status
-   - Add comment: "Auto-unblocked: all blockers resolved"
+   - **Remove all resolved blocker links** (automatic bidirectional cleanup):
+     - For each resolved blocker with `is-blocked-by` link:
+       - Remove `is-blocked-by` link from blocked ticket's `links.md`
+       - Remove corresponding `blocks` link from blocker ticket's `links.md`
+     - For each resolved dependency with `depends-on` link:
+       - Remove `depends-on` link from dependent ticket's `links.md`
+       - Remove corresponding `required-by` link from dependency ticket's `links.md`
+   - Add comment: "Auto-unblocked: all blockers resolved. Removed blocker links: {LIST}"
    - List resolved blockers in comment
-   - Update timestamp
+   - Update timestamp in both tickets (blocked + all resolved blockers)
    - Update index
 
 2. **If active blockers still exist**:
    - Ticket remains `Blocked`
-   - Add comment: "Blocker {BLOCKER-ID} resolved, but {N} blockers remain: {LIST}"
+   - **Remove ONLY the resolved blocker links** (keep active blockers):
+     - Remove bidirectional links for blockers with status Resolved/Closed
+     - Keep bidirectional links for blockers still Open/In Progress
+   - Add comment: "Blocker {BLOCKER-ID} resolved and link removed, but {N} blockers remain: {LIST}"
    - Update timestamp
 
 **Example - Multiple Blocker Types**:
@@ -2506,8 +3114,11 @@ DEV-STORY-008 (status: Blocked by 4 items)
 ├── DEV-STORY-006 blocks DEV-STORY-008 (status: Resolved) ← Resolved ✓
 
 Current active blockers: QUESTION-005, DEV-STORY-005
-Action: DEV-STORY-008 remains Blocked
-Comment: "Blockers resolved: QUESTION-006, DEV-STORY-006. Remaining: QUESTION-005, DEV-STORY-005"
+Action: 
+  1. Remove bidirectional links for QUESTION-006 and DEV-STORY-006 (resolved)
+  2. Keep links for QUESTION-005 and DEV-STORY-005 (still active)
+  3. DEV-STORY-008 remains Blocked
+Comment: "Blockers resolved: QUESTION-006, DEV-STORY-006 (links removed). Remaining: QUESTION-005, DEV-STORY-005"
 
 --- Later ---
 
@@ -2515,8 +3126,10 @@ QUESTION-005 → Answered
 DEV-STORY-005 → Resolved
 
 All blockers resolved!
-Action: DEV-STORY-008 auto-changes: Blocked → Development
-Comment: "Auto-unblocked: all blockers resolved (QUESTION-005, QUESTION-006, DEV-STORY-005, DEV-STORY-006)"
+Action: 
+  1. Remove all remaining blocker links (QUESTION-005, DEV-STORY-005)
+  2. DEV-STORY-008 auto-changes: Blocked → Development
+Comment: "Auto-unblocked: all blockers resolved. Removed blocker links: QUESTION-005, QUESTION-006, DEV-STORY-005, DEV-STORY-006"
 ```
 
 **Blocker Resolution Summary Comment Format**:
@@ -2533,9 +3146,144 @@ Resolved blockers:
 Returning to previous status: Development
 ```
 
-```markdown
+---
 
-### 14.4 Automatic Parent Closure
+### 14.4 Automatic Blocker Link Removal
+
+**Version**: 1.0  
+**Date**: 2026-01-15
+
+**Principle**: Blocker links are temporary project management artifacts. Once a blocker is resolved, the blocking relationship no longer exists and should be removed to keep link graphs current and relevant.
+
+**Triggers for Automatic Link Removal**:
+
+1. Blocker ticket (with `blocks` link) marked `Resolved` or `Closed`
+2. Dependency ticket (with `required-by` link) marked `Resolved` or `Closed`
+3. Question ticket marked `Answered` or `Closed`
+4. Any ticket status changes from blocking state to resolved state
+
+**Link Types Subject to Automatic Removal**:
+
+| Forward Link | Reverse Link | When to Remove |
+| ------------ | ------------ | -------------- |
+| `blocks` | `is-blocked-by` | When blocker ticket status → Resolved/Closed |
+| `depends-on` | `required-by` | When dependency ticket status → Resolved/Closed |
+| `asks-about` | `has-question` | When Question ticket status → Answered/Closed |
+
+**Link Types NOT Subject to Automatic Removal**:
+
+- `epic-link` / `has-story` (structural hierarchy)
+- `parent` / `has-subtask` (structural hierarchy)
+- `relates-to` (informational, not blocking)
+- `duplicates` / `duplicated-by` (historical reference)
+- `causes` / `caused-by` (causal relationship)
+
+**Automatic Removal Process**:
+
+1. **Detect Trigger Event**:
+   - Monitor ticket status changes
+   - Identify when blocker changes to Resolved/Closed
+
+2. **Identify Affected Links**:
+   - Find all `blocks` links in blocker ticket's `links.md`
+   - Find all `is-blocked-by` links in blocked ticket's `links.md`
+   - Match bidirectional pairs
+
+3. **Remove Bidirectional Link Pair**:
+   - Remove forward link from blocker's `links.md`
+   - Remove reverse link from blocked ticket's `links.md`
+   - Follow atomic operation (both succeed or both rollback)
+
+4. **Update Timestamps**:
+   - Update `updated` field in both tickets
+   - Set to current ISO8601 timestamp
+
+5. **Add Audit Comments**:
+   - In blocker ticket: "Link to {BLOCKED-ID} automatically removed (blocker resolved)"
+   - In blocked ticket: "Link to {BLOCKER-ID} automatically removed (blocker resolved)"
+
+6. **Trigger Unblock Check**:
+   - Check if blocked ticket has any remaining blockers
+   - If no blockers remain, trigger automatic unblocking (Section 14.3)
+
+**Example - Single Blocker Resolution**:
+
+```text
+Initial State:
+  DEV-STORY-001 (Resolved)
+    links.md: blocks → [DEV-STORY-002]
+  
+  DEV-STORY-002 (Blocked)
+    links.md: is-blocked-by → [DEV-STORY-001]
+
+Trigger: DEV-STORY-001 status changed to Resolved
+
+Automatic Actions:
+  1. Remove "blocks" link from DEV-STORY-001/links.md
+  2. Remove "is-blocked-by" link from DEV-STORY-002/links.md
+  3. Update timestamps in both tickets
+  4. Add comments in both tickets
+  5. Check if DEV-STORY-002 has other blockers
+  6. If no blockers, auto-unblock DEV-STORY-002
+
+Final State:
+  DEV-STORY-001 (Resolved)
+    links.md: [empty or other links]
+    comments.md: "Link to DEV-STORY-002 automatically removed (blocker resolved)"
+  
+  DEV-STORY-002 (Open - auto-unblocked)
+    links.md: [empty or other links]
+    comments.md: "Link to DEV-STORY-001 automatically removed (blocker resolved)"
+                 "Auto-unblocked: all blockers resolved. Removed blocker links: DEV-STORY-001"
+```
+
+**Example - Partial Blocker Resolution**:
+
+```text
+Initial State:
+  DEV-STORY-003 (Blocked by 2 items)
+    links.md: 
+      - is-blocked-by → [DEV-STORY-001]
+      - is-blocked-by → [DEV-STORY-002]
+
+Trigger: DEV-STORY-001 status changed to Resolved
+
+Automatic Actions:
+  1. Remove "blocks" link from DEV-STORY-001/links.md
+  2. Remove ONE "is-blocked-by" link (to DEV-STORY-001) from DEV-STORY-003/links.md
+  3. KEEP "is-blocked-by" link to DEV-STORY-002 (still blocking)
+  4. Update timestamps in both tickets
+  5. Add comments
+  6. Check blockers: DEV-STORY-002 still blocking
+  7. DEV-STORY-003 remains Blocked
+
+Final State:
+  DEV-STORY-003 (Blocked by 1 item)
+    links.md: 
+      - is-blocked-by → [DEV-STORY-002]
+    comments.md: "Blocker DEV-STORY-001 resolved and link removed, but 1 blocker remains: DEV-STORY-002"
+```
+
+**Rationale for Automatic Removal**:
+
+1. **Current State Accuracy**: Link graphs reflect current project state, not historical
+2. **Reduced Clutter**: Prevents accumulation of resolved dependencies
+3. **Clear Blocking Status**: Easy to see what's currently blocking work
+4. **Audit Trail Preserved**: Comments document when links were removed and why
+5. **Search Efficiency**: Queries for blocked tickets return only currently blocked items
+
+**Alternative: Historical Link Preservation**
+
+If `preserve_historical_links: true` in configuration:
+
+- Links remain after blocker resolution
+- Useful for audit trails and dependency analysis
+- Requires filtering by ticket status in queries
+- Default is `false` (remove links)
+
+---
+
+### 14.5 Automatic Parent Closure
 
 **Trigger**: When all child tickets of a parent are marked as `Closed`
 
@@ -2556,6 +3304,7 @@ Returning to previous status: Development
    - But when all sub-tasks `Closed`, Developer Story can be moved to `Deployment` (validation check)
 
 **Validation Before Auto-Closure**:
+
 - All children must be in `Closed` state
 - Parent must be in appropriate pre-closure state (`Resolved` for Epics, Feature Requests)
 - DoD criteria for parent must be met
@@ -2567,6 +3316,7 @@ Returning to previous status: Development
 **Trigger**: When Developer Story status changes
 
 **Process**:
+
 1. Read parent Feature Request
 2. Read Epic(s) linked to Feature Request
 3. For each Epic, check all Feature Requests linked to that Epic
@@ -2583,6 +3333,7 @@ Returning to previous status: Development
 **Trigger**: When Question ticket created with `addressed_to` field
 
 **Process**:
+
 1. Validate that parent field is set (required)
 2. Create Question folder as sibling to parent ticket
 3. Create automatic bidirectional link: `asks-about` / `has-question`
@@ -2611,12 +3362,18 @@ automatic_operations:
   enable_auto_parent_closure: true
   enable_auto_epic_status: true
   enable_question_routing: true
+  enable_auto_link_removal_on_blocker_resolution: true  # NEW: Remove blocker links when resolved
   
   # Blocker Types to Check
   unblock_check_types:
     - questions  # has-question links with status Open
     - blocked_by  # is-blocked-by links with status not Resolved/Closed
     - dependencies  # depends-on links with status not Resolved/Closed
+  
+  # Link Management
+  auto_remove_blocker_links: true  # Remove blocks/blocked-by links when blocker resolved
+  auto_remove_dependency_links: true  # Remove depends-on/required-by links when dependency resolved
+  preserve_historical_links: false  # If true, keep links; if false, remove when resolved
   
   # Question Management
   require_research_before_question: true
@@ -2627,11 +3384,12 @@ automatic_operations:
   notify_on_question: true
   notify_on_unblock: true
   notify_on_all_blockers_resolved: true
+  notify_on_link_removal: true  # Notify when blocker links removed
 ```
 
 ---
 
-## 15. Project QA Document
+## 16. Project QA Document
 
 ### 15.1 Purpose
 
@@ -2787,9 +3545,9 @@ Customer contracts require export functionality by end of Q1. Advanced search is
 
 ---
 
-## 16. Migration and Integration
+## 17. Migration and Integration
 
-### 14.1 Import from External Systems
+### 17.1 Import from External Systems
 
 **From Jira**:
 
@@ -2799,7 +3557,7 @@ Customer contracts require export functionality by end of Q1. Advanced search is
 - Preserve link relationships
 - Map Jira users to agent names
 
-### 14.2 Export to External Systems
+### 17.2 Export to External Systems
 
 **To Jira**:
 
@@ -2809,7 +3567,7 @@ Customer contracts require export functionality by end of Q1. Advanced search is
 - Create issue links
 - Apply labels
 
-### 14.3 Synchronization Strategy
+### 17.3 Synchronization Strategy
 
 - **One-way sync**: Tracker is source of truth, export only
 - **Periodic export**: Generate Jira issues from tracker on demand
@@ -2817,9 +3575,9 @@ Customer contracts require export functionality by end of Q1. Advanced search is
 
 ---
 
-## 15. Best Practices for Agents
+## 18. Best Practices for Agents
 
-### 15.1 Creating Quality Tickets
+### 18.1 Creating Quality Tickets
 
 - Write clear, specific titles
 - Provide detailed descriptions
@@ -2828,7 +3586,7 @@ Customer contracts require export functionality by end of Q1. Advanced search is
 - Add relevant labels
 - Link to related tickets
 
-### 15.2 Maintaining Tickets
+### 18.2 Maintaining Tickets
 
 - Update status promptly
 - Add comments for context
@@ -2836,7 +3594,7 @@ Customer contracts require export functionality by end of Q1. Advanced search is
 - Update timestamps correctly
 - Validate before transitioning
 
-### 15.3 Collaboration
+### 18.3 Collaboration
 
 - Use @mentions in comments
 - Explain blockers clearly
@@ -2844,7 +3602,7 @@ Customer contracts require export functionality by end of Q1. Advanced search is
 - Link related work
 - Request reviews when ready
 
-### 15.4 Status Management
+### 18.4 Status Management
 
 - Don't skip statuses unnecessarily
 - Add comments when blocking
@@ -2853,9 +3611,126 @@ Customer contracts require export functionality by end of Q1. Advanced search is
 
 ---
 
-## 16. Implementation Phases
+## 19. Checklist: Documents to Update When Modifying
 
-### Phase 1: Core Structure (Priority 1)
+**CRITICAL**: When making changes to this requirements document, maintain consistency across all dependent documentation.
+
+### 19.1 Always Update
+
+These documents **MUST** be updated for any significant change to this specification:
+
+1. **tracker/.tracker-config.md** (v2.1)
+   - Purpose: System-wide configuration
+   - Update: Configuration blocks, workflow settings, automatic operations
+   - Location: `e:\learn\GenAI_Foundations_DA\chatbot\tracker\.tracker-config.md`
+
+2. **tracker/README.md** (v2.3)
+   - Purpose: User-facing guide for all agents
+   - Update: Workflow descriptions, automatic operations, usage examples
+   - Location: `e:\learn\GenAI_Foundations_DA\chatbot\tracker\README.md`
+
+3. **docs/resources/TICKETING_WORKFLOW_STANDARD.md** (v1.2)
+   - Purpose: Standard workflow embedded in all agent prompts
+   - Update: Process descriptions, link types, automatic operations
+   - Location: `e:\learn\GenAI_Foundations_DA\chatbot\docs\resources\TICKETING_WORKFLOW_STANDARD.md`
+
+4. **docs/document_index.md**
+   - Purpose: Navigation hub for all documentation
+   - Update: Version numbers, document descriptions, feature summaries
+   - Location: `e:\learn\GenAI_Foundations_DA\chatbot\docs\document_index.md`
+
+### 19.2 Update When Workflow or Status Changes
+
+1. **docs/deliverables/work_instructions/architect_instructions.md** (v1.4)
+   - Purpose: Solution Architect/Technical Lead work instructions
+   - Update: Status workflows, link management, ticket creation procedures
+   - Location: `e:\learn\GenAI_Foundations_DA\chatbot\docs\deliverables\work_instructions\architect_instructions.md`
+
+2. **docs/deliverables/work_instructions/python_developer_instructions.md** (v1.3)
+   - Purpose: Python Developer work instructions
+   - Update: Sub-task handling, workflow stages, blocker management
+   - Location: `e:\learn\GenAI_Foundations_DA\chatbot\docs\deliverables\work_instructions\python_developer_instructions.md`
+
+3. **docs/deliverables/work_instructions/qa_engineer_instructions.md** (v1.3)
+   - Purpose: QA Engineer work instructions
+   - Update: Testing workflows, bug handling, ticket transitions
+   - Location: `e:\learn\GenAI_Foundations_DA\chatbot\docs\deliverables\work_instructions\qa_engineer_instructions.md`
+
+4. **docs/deliverables/work_instructions/business_analyst_instructions.md** (v1.3)
+   - Purpose: Business Analyst work instructions
+   - Update: Requirements workflow, question handling, DoR/DoD criteria
+   - Location: `e:\learn\GenAI_Foundations_DA\chatbot\docs\deliverables\work_instructions\business_analyst_instructions.md`
+
+### 19.3 Update When Role-Specific Changes Made
+
+If your changes affect specific agent roles not yet documented, update their work instructions:
+
+1. **docs/deliverables/work_instructions/devops_engineer_instructions.md** (when created)
+   - Purpose: DevOps Engineer work instructions
+   - Update: Infrastructure workflows, deployment processes
+
+2. **docs/deliverables/work_instructions/databricks_engineer_instructions.md** (when created)
+    - Purpose: Databricks Engineer work instructions
+    - Update: Data pipeline workflows, Databricks-specific processes
+
+3. **docs/deliverables/work_instructions/security_engineer_instructions.md** (when created)
+    - Purpose: Security Engineer work instructions
+    - Update: Security review workflows, vulnerability handling
+
+4. **docs/deliverables/work_instructions/ux_designer_instructions.md** (when created)
+    - Purpose: UX Designer work instructions
+    - Update: Design workflows, UI/UX approval processes
+
+### 19.4 Document Structure and Dependencies
+
+```text
+issue_tracking_storage_requirements.md (v2.3) - THIS FILE
+├── Core Configuration
+│   ├── tracker/.tracker-config.md (v2.1)
+│   └── tracker/README.md (v2.3)
+├── Workflow Standard
+│   └── TICKETING_WORKFLOW_STANDARD.md (v1.2)
+├── Navigation
+│   └── document_index.md
+└── Agent Work Instructions
+    ├── architect_instructions.md (v1.4)
+    ├── python_developer_instructions.md (v1.3)
+    ├── qa_engineer_instructions.md (v1.3)
+    ├── business_analyst_instructions.md (v1.3)
+    ├── devops_engineer_instructions.md (future)
+    ├── databricks_engineer_instructions.md (future)
+    ├── security_engineer_instructions.md (future)
+    └── ux_designer_instructions.md (future)
+```
+
+### 19.5 Update Process
+
+1. **Make changes to this file** (issue_tracking_storage_requirements.md)
+2. **Update version number** in frontmatter
+3. **Update TOC line numbers** if sections added/removed/reordered
+4. **Review checklist above** - identify affected documents
+5. **Update each affected document**:
+   - Update version number in that document
+   - Update relevant sections to match new requirements
+   - Update footer date
+   - Document changes in git commit message
+6. **Update document_index.md** with new version references
+7. **Validate consistency** across all updated documents
+8. **Test changes** with actual ticket operations if possible
+
+### 19.6 Version Numbering Convention
+
+- **Major version change (X.0)**: Fundamental changes to system architecture or workflow
+- **Minor version change (X.Y)**: New features, significant additions, workflow modifications
+- **Patch version change (X.Y.Z)**: Bug fixes, clarifications, minor corrections (if using 3-part versioning)
+
+Example: Adding automatic blocker link removal = v2.2 → v2.3 (minor version change)
+
+---
+
+## 20. Implementation Phases
+
+### 20.1 Phase 1: Core Structure (Priority 1)
 
 - [ ] Create 3-level folder structure (Feature Request → Epic → Developer Story)
 - [ ] Define file formats for all task types
@@ -2864,7 +3739,7 @@ Customer contracts require export functionality by end of Q1. Advanced search is
 - [ ] Stage-based status workflows for each task type
 - [ ] ID generation system for all types
 
-### Phase 2: Advanced Features (Priority 2)
+### 17.2 Phase 2: Advanced Features (Priority 2)
 
 - [ ] Comments system
 - [ ] Two-way automatic link management (bidirectional sync)
@@ -2891,7 +3766,7 @@ Customer contracts require export functionality by end of Q1. Advanced search is
   - [ ] Epic status propagation
 - [ ] Question routing and auto-assignment
 
-### Phase 4: Enhancement (Priority 4)
+### 20.2 Phase 2: Enhancement (Priority 4)
 
 - [ ] Import/export tools (Jira integration)
 - [ ] Advanced queries (JQL-like syntax)
@@ -2900,9 +3775,9 @@ Customer contracts require export functionality by end of Q1. Advanced search is
 
 ---
 
-## 17. Open Questions and Decisions Needed
+## 21. Open Questions and Decisions Needed
 
-### 17.1 Technical Decisions
+### 21.1 Technical Decisions
 
 **Q1**: Should we support multiple assignees per ticket?
 
@@ -2934,7 +3809,7 @@ Customer contracts require export functionality by end of Q1. Advanced search is
 - **Proposal**: Optional `tracker/.index.json` generated on-demand
 - **Trade-off**: Performance vs. simplicity
 
-### 17.2 Workflow Decisions
+### 21.2 Workflow Decisions
 
 **Q5**: Should status changes require comments?
 
@@ -2948,7 +3823,7 @@ Customer contracts require export functionality by end of Q1. Advanced search is
 
 ---
 
-## 18. Success Criteria
+## 22. Success Criteria
 
 This design will be considered successful if:
 
@@ -2962,21 +3837,21 @@ This design will be considered successful if:
 
 ---
 
-## 19. Appendix
+## 23. Appendix
 
-### 19.1 Example Epic Ticket
-
-See example in implementation phase.
-
-### 19.2 Example Story Ticket
+### 23.1 Example Epic Ticket
 
 See example in implementation phase.
 
-### 19.3 Example Subtask Ticket
+### 23.2 Example Story Ticket
 
 See example in implementation phase.
 
-### 19.4 Status Workflow Diagrams
+### 23.3 Example Subtask Ticket
+
+See example in implementation phase.
+
+### 23.4 Status Workflow Diagrams
 
 **Feature Request Workflow**:
 
@@ -3248,7 +4123,7 @@ for each ticket in tracker/:
 
 ---
 
-## 20. Review and Approval
+## 24. Review and Approval
 
 **Reviewers**:
 
@@ -3279,3 +4154,4 @@ for each ticket in tracker/:
 **Estimated Implementation Effort**: 8-12 hours for full system  
 **Dependencies**: None  
 **Risks**: Learning curve for agents, potential file system performance at scale
+
